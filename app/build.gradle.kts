@@ -21,8 +21,8 @@ android {
         applicationId = namespace
         minSdk = 26
         targetSdk = compileSdk
-        versionCode = 9
-        versionName = "1.9"
+        versionCode = 10
+        versionName = "1.10"
 
         testInstrumentationRunner = "$namespace.HiltTestRunner"
         vectorDrawables.useSupportLibrary = true

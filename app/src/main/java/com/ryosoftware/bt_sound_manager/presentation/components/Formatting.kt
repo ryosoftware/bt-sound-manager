@@ -17,12 +17,6 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-fun formatEventTime(context: Context, utcMillis: Long): String {
-    val skeleton = if (DateFormat.is24HourFormat(context)) "Hms" else "hms"
-    val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), skeleton)
-    return SimpleDateFormat(pattern, Locale.getDefault()).format(Date(utcMillis))
-}
-
 fun formatDateTime(context: Context, utcMillis: Long): String {
     val skeleton = if (DateFormat.is24HourFormat(context)) "yMMMdHm" else "yMMMdhm"
     val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), skeleton)

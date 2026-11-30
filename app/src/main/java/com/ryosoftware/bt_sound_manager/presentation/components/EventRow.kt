@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ryosoftware.bt_sound_manager.R
+import com.ryosoftware.bt_sound_manager.core.util.formatEventTime
 import com.ryosoftware.bt_sound_manager.domain.model.BluetoothEvent
 import com.ryosoftware.bt_sound_manager.domain.model.BluetoothEventType
 import com.ryosoftware.bt_sound_manager.presentation.theme.EventBluetoothOnContainer

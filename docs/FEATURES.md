@@ -37,6 +37,7 @@ Comportamiento:
 - al apagarse Bluetooth se oculta la de conexión y se muestra una notificación con acción para activarlo, independiente de la de desconexión, que se retira al volver a encenderlo;
 - las notificaciones de dispositivo abren el historial;
 - la notificación de automatización permite reevaluar a petición (consulta de nuevo los dispositivos y aplica el modo que corresponda, aunque no esté activo el forzado), desactivarla, activar Bluetooth o abrir el acceso a No molestar;
+- la notificación de automatización indica la hora (con segundos) de la última actualización como «Comprobado»;
 - Android muestra como máximo tres acciones: «Reevaluar» se omite cuando las demás ya ocupan las tres;
 - en Android 14 o anterior, al intentar un cambio se muestra una notificación de intento con el modo deseado;
 - al confirmarse, la notificación se actualiza con el modo establecido y los dispositivos conectados;

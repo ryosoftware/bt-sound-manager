@@ -18,6 +18,7 @@ import com.ryosoftware.bt_sound_manager.BluetoothEnableProxyActivity
 import com.ryosoftware.bt_sound_manager.MainActivity
 import com.ryosoftware.bt_sound_manager.R
 import com.ryosoftware.bt_sound_manager.core.util.AppActions
+import com.ryosoftware.bt_sound_manager.core.util.formatEventTime
 import com.ryosoftware.bt_sound_manager.core.util.labelRes
 import com.ryosoftware.bt_sound_manager.domain.model.AutomationScheduleStatus
 import com.ryosoftware.bt_sound_manager.domain.model.InterruptMode
@@ -171,6 +172,13 @@ class MonitorNotificationRepositoryImpl @Inject constructor(
             .setSmallIcon(smallIconForChannel(CHANNEL_AUTOMATION))
             .setContentTitle(title)
             .setContentText(body)
+            // Shows that an evaluation took place even if nothing else changes.
+            .setSubText(
+                context.getString(
+                    R.string.notification_automation_checked_at,
+                    formatEventTime(context, System.currentTimeMillis()),
+                ),
+            )
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(mainPendingIntent(REQUEST_AUTOMATION, null))
             .setAutoCancel(false)

@@ -12,6 +12,8 @@ import com.ryosoftware.bt_sound_manager.domain.model.BluetoothDeviceInfo
 import com.ryosoftware.bt_sound_manager.domain.model.InterruptMode
 import com.ryosoftware.bt_sound_manager.domain.repository.BluetoothRepository
 import com.ryosoftware.bt_sound_manager.domain.repository.InterruptModeRepository
+import com.ryosoftware.bt_sound_manager.domain.repository.OwnRuleResult
+import com.ryosoftware.bt_sound_manager.domain.repository.OwnRuleStatus
 import com.ryosoftware.bt_sound_manager.domain.repository.SettingsRepository
 import io.mockk.coEvery
 import io.mockk.every
@@ -43,6 +45,7 @@ class AutomationModeOwnershipTest {
 
     private var mode = normal
     private var connected = false
+    private var ownRule = false
     private var automation = AutomationSettings(enabled = true, monitorAllDevices = true)
 
     private val clock = object : AppClock {
@@ -74,7 +77,13 @@ class AutomationModeOwnershipTest {
     }
     private val interruptModeRepository = mockk<InterruptModeRepository> {
         every { canAccessPolicy() } returns true
-        every { usesOwnRule } returns false
+        every { usesOwnRule } answers { ownRule }
+        every { applyOwnRule(any()) } answers {
+            val desired = firstArg<InterruptMode>()
+            val status = if (mode == desired) OwnRuleStatus.UNCHANGED else OwnRuleStatus.CHANGED
+            mode = desired
+            OwnRuleResult(status)
+        }
         every { currentMode() } answers { mode }
         every { setMode(any()) } answers {
             mode = firstArg()
@@ -115,6 +124,16 @@ class AutomationModeOwnershipTest {
     private suspend fun userSets(value: InterruptMode) {
         mode = value
         coordinator.onInterruptModeChanged()
+    }
+
+    @Test
+    fun disablingTheAutomationReleasesTheOwnRule() = runBlocking {
+        ownRule = true
+        connect(true)
+        automation = automation.copy(enabled = false)
+        coordinator.apply()
+
+        assertEquals(normal, mode)
     }
 
     @Test

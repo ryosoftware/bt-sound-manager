@@ -130,6 +130,7 @@ Android 15 o superior (reglas propias de No molestar):
 - el forzado significa «reactivar si lo desactivo»: solo se ofrece para un modo que restrinja el sonido y se ignora para el modo normal, conservando su valor;
 - sin forzado, si el usuario apaga la regla se respeta hasta que cambie el modo deseado o se reinicie el dispositivo; entretanto, una reevaluación puede indicar que el modo no se ha aplicado;
 - con forzado, la reactivación es inmediata si al apagarla queda activo el modo configurado del otro lado (por ejemplo, Normal); en otro caso, ocurre en la siguiente reevaluación;
+- al desactivar la automatización o quedarse sin dispositivos configurados, la app retira su regla;
 - si la opción está activa, el volumen multimedia se restaura justo después de cambiar la regla.
 
 ## 6. Servicio de segundo plano

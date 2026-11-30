@@ -85,6 +85,7 @@ class AutomationCoordinator @Inject constructor(
         releaseOwnershipIfModeChanged(currentMode)
         if (!automation.enabled && !doNotCheckEnabled) {
             statusHolder.update(null)
+            releaseOwnRule()
             scheduler.cancel()
             notificationRepository.hideAutomationNotification()
             return
@@ -138,6 +139,7 @@ class AutomationCoordinator @Inject constructor(
             AutomationOutcome.NOT_ENABLED,
             AutomationOutcome.NO_DEVICES_CONFIGURED,
             -> {
+                releaseOwnRule()
                 scheduler.cancel()
                 notificationRepository.hideAutomationNotification()
             }
@@ -480,9 +482,29 @@ class AutomationCoordinator @Inject constructor(
                 doNotDisplayOutsideSchedule = false,
             )
         } else {
+            releaseOwnRule()
             scheduler.cancel()
             notificationRepository.hideAutomationNotification()
         }
+    }
+
+    /** Without automation, the app must not leave its own restriction behind. */
+    private suspend fun releaseOwnRule() {
+        if (!interruptModeRepository.usesOwnRule) return
+        val previousAppliedAt = ownRuleAppliedAtElapsedTics
+        ownRuleAppliedAtElapsedTics = clock.elapsedRealtime()
+        val result = interruptModeRepository.applyOwnRule(InterruptMode.NORMAL)
+        if (result.status != OwnRuleStatus.CHANGED) {
+            ownRuleAppliedAtElapsedTics = previousAppliedAt
+        }
+        if (result.status == OwnRuleStatus.FAILED) return
+        // So that enabling the automation again is not mistaken for a rule that the
+        // user has turned off.
+        runtimeStateRepository.saveCurrentMode(
+            mode = InterruptMode.NORMAL,
+            elapsedRealtimeTics = clock.elapsedRealtime(),
+        )
+        interruptModeRepository.currentMode()?.let(modeChangeTracker::markApplied)
     }
 
     suspend fun onBoot() {

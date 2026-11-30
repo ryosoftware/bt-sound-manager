@@ -71,7 +71,11 @@ class BluetoothEventRepositoryImpl @Inject constructor(
     }
 
     override suspend fun deleteEvents(ids: Set<Long>) {
-        if (ids.isNotEmpty()) dao.deleteByIds(ids)
+        if (ids.isEmpty()) return
+        // SQLite limits the values of a query to 999 on older Android versions.
+        database.withTransaction {
+            ids.chunked(MAX_IDS_PER_QUERY).forEach { dao.deleteByIds(it.toSet()) }
+        }
     }
 
     override suspend fun deleteAll() {
@@ -82,6 +86,8 @@ class BluetoothEventRepositoryImpl @Inject constructor(
         dao.deleteRange(startUtc, endUtc)
     }
 }
+
+private const val MAX_IDS_PER_QUERY = 900
 
 private fun BluetoothEventEntity.toDomain(): BluetoothEvent? {
     val type = BluetoothEventType.fromCode(eventType) ?: return null

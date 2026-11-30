@@ -3,6 +3,7 @@ package com.ryosoftware.bt_sound_manager.presentation.events
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ryosoftware.bt_sound_manager.core.time.AppClock
+import com.ryosoftware.bt_sound_manager.core.util.DefaultDispatcher
 import com.ryosoftware.bt_sound_manager.core.util.displayDeviceName
 import com.ryosoftware.bt_sound_manager.domain.model.BluetoothEvent
 import com.ryosoftware.bt_sound_manager.domain.model.BluetoothEventType
@@ -14,11 +15,13 @@ import com.ryosoftware.bt_sound_manager.domain.usecase.EventMinimizer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -74,6 +77,7 @@ class EventsViewModel @Inject constructor(
     private val eventRepository: BluetoothEventRepository,
     private val deviceRepository: DeviceRepository,
     private val clock: AppClock,
+    @DefaultDispatcher computationDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
     private val filter = MutableStateFlow(EventFilter())
@@ -119,7 +123,7 @@ class EventsViewModel @Inject constructor(
             hiddenIds = hiddenIds,
             dayIds = dayIds,
         )
-    }.stateIn(
+    }.flowOn(computationDispatcher).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = EventsUiState(),

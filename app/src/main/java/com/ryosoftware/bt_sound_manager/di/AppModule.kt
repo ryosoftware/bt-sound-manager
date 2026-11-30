@@ -9,6 +9,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.ryosoftware.bt_sound_manager.core.time.AppClock
 import com.ryosoftware.bt_sound_manager.core.time.SystemAppClock
+import com.ryosoftware.bt_sound_manager.core.util.DefaultDispatcher
 import com.ryosoftware.bt_sound_manager.data.backup.BackupRepositoryImpl
 import com.ryosoftware.bt_sound_manager.data.bluetooth.BluetoothRepositoryImpl
 import com.ryosoftware.bt_sound_manager.data.local.db.AppDatabase
@@ -41,6 +42,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 
 private val Context.btSoundManagerDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "bt_sound_manager_settings",
@@ -74,6 +77,14 @@ object DatabaseModule {
     @Provides
     fun provideDeviceNameDao(database: AppDatabase): DeviceNameDao =
         database.deviceNameDao()
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DispatcherModule {
+    @Provides
+    @DefaultDispatcher
+    fun provideDefaultDispatcher(): CoroutineDispatcher = Dispatchers.Default
 }
 
 @Module

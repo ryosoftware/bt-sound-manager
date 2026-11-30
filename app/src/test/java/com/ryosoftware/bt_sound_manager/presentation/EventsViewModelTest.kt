@@ -91,7 +91,7 @@ class EventsViewModelTest {
             event(1, "2026-01-15T10:00:00Z", BluetoothEventType.DEVICE_CONNECTED, "AA:BB"),
             event(2, "2026-01-14T10:00:00Z", BluetoothEventType.BLUETOOTH_ON),
         )
-        val viewModel = EventsViewModel(events, names, clock)
+        val viewModel = EventsViewModel(events, names, clock, mainDispatcherRule.testDispatcher)
 
         viewModel.uiState.test {
             val state = awaitLoaded()
@@ -110,7 +110,7 @@ class EventsViewModelTest {
             event(2, "2026-01-15T10:01:00Z", BluetoothEventType.DEVICE_DISCONNECTED, "CC:DD"),
             event(3, "2026-01-15T10:02:00Z", BluetoothEventType.BLUETOOTH_ON),
         )
-        val viewModel = EventsViewModel(events, names, clock)
+        val viewModel = EventsViewModel(events, names, clock, mainDispatcherRule.testDispatcher)
 
         viewModel.uiState.test {
             awaitLoaded()
@@ -132,7 +132,7 @@ class EventsViewModelTest {
             event(3, "2026-01-15T10:02:00Z", BluetoothEventType.DEVICE_CONNECTED, "AA:BB"),
             event(4, "2026-01-15T10:03:00Z", BluetoothEventType.BLUETOOTH_ON),
         )
-        val viewModel = EventsViewModel(events, names, clock)
+        val viewModel = EventsViewModel(events, names, clock, mainDispatcherRule.testDispatcher)
 
         viewModel.uiState.test {
             awaitLoaded()
@@ -156,7 +156,7 @@ class EventsViewModelTest {
             event(3, "2026-01-15T10:02:00Z", BluetoothEventType.AUTOMATION_APPLIED_NO_DEVICES),
             event(4, "2026-01-15T10:03:00Z", BluetoothEventType.BLUETOOTH_ON),
         )
-        val viewModel = EventsViewModel(events, names, clock)
+        val viewModel = EventsViewModel(events, names, clock, mainDispatcherRule.testDispatcher)
 
         viewModel.uiState.test {
             awaitLoaded()
@@ -178,7 +178,7 @@ class EventsViewModelTest {
             event(1, "2026-01-15T10:00:00Z", BluetoothEventType.DEVICE_CONNECTED, "AA:BB"),
             event(2, "2026-01-15T10:01:00Z", BluetoothEventType.BLUETOOTH_ON),
         )
-        val viewModel = EventsViewModel(events, names, clock)
+        val viewModel = EventsViewModel(events, names, clock, mainDispatcherRule.testDispatcher)
 
         viewModel.uiState.test {
             awaitLoaded()
@@ -199,7 +199,7 @@ class EventsViewModelTest {
             event(2, "2026-01-15T10:00:00.100Z", BluetoothEventType.BLUETOOTH_OFF),
             event(3, "2026-01-15T10:00:00.200Z", BluetoothEventType.BLUETOOTH_ON),
         )
-        val viewModel = EventsViewModel(events, FakeDeviceRepository(), clock)
+        val viewModel = EventsViewModel(events, FakeDeviceRepository(), clock, mainDispatcherRule.testDispatcher)
 
         viewModel.uiState.test {
             assertEquals(1, awaitLoaded().visibleCount)
@@ -218,7 +218,7 @@ class EventsViewModelTest {
             event(2, "2026-01-15T10:00:00Z", BluetoothEventType.DEVICE_CONNECTED, "AA:BB"),
             event(3, "2026-01-15T10:01:00Z", BluetoothEventType.BLUETOOTH_ON),
         )
-        val viewModel = EventsViewModel(events, FakeDeviceRepository(), clock)
+        val viewModel = EventsViewModel(events, FakeDeviceRepository(), clock, mainDispatcherRule.testDispatcher)
 
         viewModel.uiState.test {
             awaitLoaded()

@@ -30,6 +30,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 @Singleton
@@ -55,6 +57,13 @@ class AutomationCoordinator @Inject constructor(
     @Volatile
     private var ownRuleAppliedAtElapsedTics: Long? = null
 
+    /**
+     * Events arrive from several sources at once. Each public operation reads and
+     * writes the mode and the runtime state, so only one runs at a time. The lock
+     * is not reentrant: locked code must call the private functions.
+     */
+    private val operationMutex = Mutex()
+
     suspend fun apply(
         doNotCheckEnabled: Boolean = false,
         doNotDisplayOutsideSchedule: Boolean = false,
@@ -62,21 +71,23 @@ class AutomationCoordinator @Inject constructor(
         deviceConnected: Boolean? = null,
         suppressBlockedNotification: Boolean = false,
     ) = withContext(Dispatchers.Default) {
-        applyInternal(
-            doNotCheckEnabled = doNotCheckEnabled,
-            doNotDisplayOutsideSchedule = doNotDisplayOutsideSchedule,
-            deviceAddress = deviceAddress,
-            deviceConnected = deviceConnected,
-            suppressBlockedNotification = suppressBlockedNotification,
-        )
+        operationMutex.withLock {
+            applyInternal(
+                doNotCheckEnabled = doNotCheckEnabled,
+                doNotDisplayOutsideSchedule = doNotDisplayOutsideSchedule,
+                deviceAddress = deviceAddress,
+                deviceConnected = deviceConnected,
+                suppressBlockedNotification = suppressBlockedNotification,
+            )
+        }
     }
 
     private suspend fun applyInternal(
-        doNotCheckEnabled: Boolean,
-        doNotDisplayOutsideSchedule: Boolean,
-        deviceAddress: String?,
-        deviceConnected: Boolean?,
-        suppressBlockedNotification: Boolean,
+        doNotCheckEnabled: Boolean = false,
+        doNotDisplayOutsideSchedule: Boolean = false,
+        deviceAddress: String? = null,
+        deviceConnected: Boolean? = null,
+        suppressBlockedNotification: Boolean = false,
     ) {
         val settings = settingsRepository.snapshot()
         val automation = settings.automation
@@ -404,25 +415,28 @@ class AutomationCoordinator @Inject constructor(
         eventTimeMillis: Long,
         deviceAddress: String?,
         connected: Boolean,
-    ) {
+    ) = operationMutex.withLock {
         val runtime = runtimeStateRepository.snapshot()
         val eventTics = clock.elapsedRealtime() + (eventTimeMillis - clock.nowMillis())
-        if (runtime.lastExecutionElapsedTics > eventTics) return
+        if (runtime.lastExecutionElapsedTics > eventTics) return@withLock
 
         if (deviceAddress != null &&
             bluetoothRepository.isDeviceConnected(deviceAddress) != connected
         ) {
-            return
+            return@withLock
         }
-        apply(
-            doNotCheckEnabled = false,
+        applyInternal(
             doNotDisplayOutsideSchedule = true,
             deviceAddress = deviceAddress,
             deviceConnected = connected,
         )
     }
 
-    suspend fun onInterruptModeChanged() {
+    suspend fun onInterruptModeChanged() = operationMutex.withLock {
+        handleInterruptModeChange()
+    }
+
+    private suspend fun handleInterruptModeChange() {
         val settings = settingsRepository.snapshot()
         val currentMode = interruptModeRepository.currentMode() ?: return
         settlePending(currentMode)
@@ -464,20 +478,20 @@ class AutomationCoordinator @Inject constructor(
             settings.automation
         }
         if (automation.shouldReapplyAfterExternalChange(currentMode)) {
-            apply()
+            applyInternal()
         }
     }
 
-    suspend fun onAttemptTimeout() {
+    suspend fun onAttemptTimeout() = operationMutex.withLock {
         settlePending(interruptModeRepository.currentMode())
     }
 
-    suspend fun toggleAutomation() {
+    suspend fun toggleAutomation() = operationMutex.withLock {
         val current = settingsRepository.snapshot().automation
         val newEnabled = !current.enabled
         settingsRepository.updateAutomation { it.copy(enabled = newEnabled) }
         if (newEnabled) {
-            apply(
+            applyInternal(
                 doNotCheckEnabled = true,
                 doNotDisplayOutsideSchedule = false,
             )
@@ -507,12 +521,9 @@ class AutomationCoordinator @Inject constructor(
         interruptModeRepository.currentMode()?.let(modeChangeTracker::markApplied)
     }
 
-    suspend fun onBoot() {
+    suspend fun onBoot() = operationMutex.withLock {
         runtimeStateRepository.clearLastExecution()
-        apply(
-            doNotCheckEnabled = false,
-            doNotDisplayOutsideSchedule = true,
-        )
+        applyInternal(doNotDisplayOutsideSchedule = true)
     }
 
     suspend fun onUserForeground() {

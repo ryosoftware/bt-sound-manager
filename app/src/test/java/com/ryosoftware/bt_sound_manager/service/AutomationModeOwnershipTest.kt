@@ -19,10 +19,14 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import java.time.ZoneId
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -134,6 +138,22 @@ class AutomationModeOwnershipTest {
         coordinator.apply()
 
         assertEquals(normal, mode)
+    }
+
+    @Test
+    fun simultaneousEvaluationsDoNotOverlap() = runBlocking {
+        val active = AtomicInteger()
+        val maximum = AtomicInteger()
+        coEvery { bluetoothRepository.connectedDevices() } coAnswers {
+            maximum.accumulateAndGet(active.incrementAndGet(), ::maxOf)
+            delay(50)
+            active.decrementAndGet()
+            emptyList()
+        }
+
+        List(4) { launch(Dispatchers.Default) { coordinator.apply() } }.joinAll()
+
+        assertEquals(1, maximum.get())
     }
 
     @Test

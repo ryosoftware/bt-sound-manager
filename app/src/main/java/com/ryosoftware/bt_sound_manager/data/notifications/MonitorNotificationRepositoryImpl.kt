@@ -70,6 +70,8 @@ class MonitorNotificationRepositoryImpl @Inject constructor(
             body = body,
             requestCode = REQUEST_CONNECTED,
         )
+        // A connection means that Bluetooth is on, even if that change was missed.
+        hideBluetoothDisabled()
         notify(ID_CONNECTED, notification)
     }
 
@@ -107,6 +109,7 @@ class MonitorNotificationRepositoryImpl @Inject constructor(
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .build()
+        hideBluetoothDisabled()
         notify(ID_CONNECTED, notification)
     }
 
@@ -135,11 +138,11 @@ class MonitorNotificationRepositoryImpl @Inject constructor(
                 enableIntent,
             )
             .build()
-        notify(ID_DISCONNECTED, notification)
+        notify(ID_BLUETOOTH_OFF, notification)
     }
 
     override fun hideBluetoothDisabled() {
-        notificationManager?.cancel(ID_DISCONNECTED)
+        notificationManager?.cancel(ID_BLUETOOTH_OFF)
     }
 
     override fun showAutomationNotification(
@@ -381,6 +384,7 @@ class MonitorNotificationRepositoryImpl @Inject constructor(
         const val ID_CONNECTED = 102
         const val ID_DISCONNECTED = 103
         const val ID_AUTOMATION = 104
+        const val ID_BLUETOOTH_OFF = 105
 
         const val REQUEST_CONNECTED = 201
         const val REQUEST_DISCONNECTED = 202

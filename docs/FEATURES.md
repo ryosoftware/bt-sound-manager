@@ -34,7 +34,7 @@ Comportamiento:
 - al conectarse un dispositivo se oculta la notificación de desconexión;
 - al desconectarse se oculta la de conexión;
 - al encenderse Bluetooth se muestra una notificación informativa;
-- al apagarse Bluetooth se oculta la de conexión y se muestra una notificación con acción para activarlo;
+- al apagarse Bluetooth se oculta la de conexión y se muestra una notificación con acción para activarlo, independiente de la de desconexión, que se retira al volver a encenderlo;
 - las notificaciones de dispositivo abren el historial;
 - la notificación de automatización permite reevaluar a petición (consulta de nuevo los dispositivos y aplica el modo que corresponda, aunque no esté activo el forzado), desactivarla, activar Bluetooth o abrir el acceso a No molestar;
 - Android muestra como máximo tres acciones: «Reevaluar» se omite cuando las demás ya ocupan las tres;

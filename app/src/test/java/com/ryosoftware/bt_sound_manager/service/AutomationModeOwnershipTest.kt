@@ -10,6 +10,7 @@ import com.ryosoftware.bt_sound_manager.domain.model.AppSettings
 import com.ryosoftware.bt_sound_manager.domain.model.AutomationSettings
 import com.ryosoftware.bt_sound_manager.domain.model.BluetoothDeviceInfo
 import com.ryosoftware.bt_sound_manager.domain.model.InterruptMode
+import com.ryosoftware.bt_sound_manager.domain.repository.AutomationScheduler
 import com.ryosoftware.bt_sound_manager.domain.repository.BluetoothRepository
 import com.ryosoftware.bt_sound_manager.domain.repository.InterruptModeRepository
 import com.ryosoftware.bt_sound_manager.domain.repository.OwnRuleResult
@@ -18,6 +19,7 @@ import com.ryosoftware.bt_sound_manager.domain.repository.SettingsRepository
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import java.time.ZoneId
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
@@ -80,6 +82,7 @@ class AutomationModeOwnershipTest {
             }
         }
     }
+    private val scheduler = mockk<AutomationScheduler>(relaxed = true)
     private val interruptModeRepository = mockk<InterruptModeRepository> {
         every { canAccessPolicy() } returns true
         every { usesOwnRule } answers { ownRule }
@@ -110,7 +113,7 @@ class AutomationModeOwnershipTest {
         statusHolder = AutomationStatusHolder(),
         modeChangeTracker = InterruptModeChangeTracker(clock),
         pendingAutomationEvents = PendingAutomationEventHolder(clock),
-        scheduler = mockk(relaxed = true),
+        scheduler = scheduler,
         applyScheduler = mockk(relaxed = true),
         clock = clock,
     )
@@ -165,6 +168,14 @@ class AutomationModeOwnershipTest {
         coordinator.reevaluate()
 
         assertEquals(dnd, mode)
+    }
+
+    @Test
+    fun doesNotScheduleTheAlarmWithoutConfiguredDevices() = runBlocking {
+        automation = automation.copy(monitorAllDevices = false)
+        coordinator.apply()
+
+        verify(exactly = 0) { scheduler.scheduleNextTransition(any()) }
     }
 
     @Test

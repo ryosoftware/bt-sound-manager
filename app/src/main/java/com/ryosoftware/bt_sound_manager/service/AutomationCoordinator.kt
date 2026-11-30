@@ -161,6 +161,8 @@ class AutomationCoordinator @Inject constructor(
                 releaseOwnRule()
                 scheduler.cancel()
                 notificationRepository.hideAutomationNotification()
+                // Nothing to schedule until the settings change.
+                return
             }
 
             AutomationOutcome.OUTSIDE_SCHEDULE -> {

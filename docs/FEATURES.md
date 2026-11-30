@@ -138,7 +138,7 @@ Android 15 o superior (reglas propias de No molestar):
 ## 6. Servicio de segundo plano
 
 - Se inicia cuando «Detección activa» está encendida y el permiso de Bluetooth está concedido.
-- Se detiene al desactivarla o al retirar el permiso de Bluetooth, aunque «Reactivar al cambiar de usuario» siga marcado.
+- Se detiene al desactivarla o al retirar el permiso de Bluetooth, aunque «Reaplicar al cambiar de usuario» siga marcado.
 - Muestra una notificación persistente mientras está en ejecución.
 - La notificación indica si la automatización está todo el día, dentro del horario o fuera del horario.
 - Detecta Bluetooth, cambios de filtro de interrupción, cambios de usuario y apagado del dispositivo.

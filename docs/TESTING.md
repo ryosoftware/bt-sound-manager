@@ -68,14 +68,14 @@ Cubren:
 - recreación de la Activity al restaurar ajustes y no al restaurar solo eventos;
 - mapeo de preferencias y valores por defecto.
 
+- retirada de la regla propia al desactivar la automatización;
+- evaluaciones simultáneas sin solaparse;
+- reevaluación a petición;
+- descarte de dispositivos que ya no están conectados;
+- alarma no programada sin dispositivos configurados;
+- borrado de eventos en lotes;
 - encolado y cancelación del timeout de intento con WorkManager;
 - despacho del worker de timeout al coordinador.
-
-### Resultado actual
-
-- **160 pruebas unitarias** ejecutadas.
-- **0 fallos**.
-- **0 omitidas**.
 
 ## 4. Pruebas instrumentadas
 

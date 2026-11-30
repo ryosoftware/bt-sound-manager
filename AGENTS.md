@@ -5,8 +5,7 @@
 - **Nombre visible:** BT Sound Manager
 - **applicationId:** `com.ryosoftware.bt_sound_manager`
 - **namespace:** `com.ryosoftware.bt_sound_manager`
-- **versionName:** `1.0`
-- **versionCode:** `1`
+- **versionName** y **versionCode:** definidos en `app/build.gradle.kts`
 - **minSdk:** `26`
 - **compileSdk / targetSdk:** `37`
 - **Lenguaje:** Kotlin
@@ -32,6 +31,7 @@ La app incluye:
    - modo cuando no hay dispositivos conectados
    - forzar el modo con dispositivos conectados y sin dispositivos conectados
    - restaurar el volumen multimedia
+   - reevaluar a petición desde la notificación
 8. Servicio en primer plano para detectar eventos Bluetooth, DND y cambios de usuario.
 9. Reactivación al volver el usuario, configurable en la automatización y dependiente de la detección activa, con intento de activación de Bluetooth y notificación accionable cuando el sistema lo requiera.
 10. Ajustes de notificación del sistema.
@@ -187,6 +187,9 @@ Incluye:
 - El cambio se aplica con un retraso de 3 segundos tras conexión/desconexión.
 - Si el servicio no está activo, el receiver encola el cambio con WorkManager con un retraso mínimo de 3 segundos; puede ejecutarse algo después según el sistema.
 - Se descarta el evento si el estado del dispositivo cambió de nuevo.
+- Las operaciones del coordinador se ejecutan de una en una.
+- «Reevaluar» consulta de nuevo los dispositivos y aplica el modo que corresponda como si ambas direcciones estuvieran forzadas.
+- En Android 15 o superior se usan reglas propias de No molestar: no se pueden retirar restricciones ajenas; forzar significa reactivar un modo restrictivo que el usuario apague; no hay intentos pendientes ni propiedad del modo; la regla se retira al desactivar la automatización o quedarse sin dispositivos. Las reglas siguientes sobre modo actual, propiedad, forzado e intentos se aplican a Android 14 o anterior (ver `docs/FEATURES.md`).
 - Si el modo actual ya es el deseado, no se vuelve a aplicar.
 - Cada cambio real de modo se registra como evento de historial con su causa y el modo aplicado, una vez confirmado.
 - El modo aplicado se guarda en el estado interno solo al confirmar, no al intentar.
@@ -202,6 +205,7 @@ Incluye:
   - actualización de la app
   - cambio de usuario
   - alarmas de inicio y fin de horario
+  - cambios de hora o zona horaria y concesión del permiso de alarmas exactas
   - conexión/desconexión de dispositivos
 - Al reevaluar nunca se activa Bluetooth: si está apagado se aplica el modo configurado para “sin dispositivos conectados”.
 - Un cambio del filtro de interrupción se usa para detectar cambios externos; no reaplica el modo inmediatamente salvo la excepción por forzado de la dirección contraria.
@@ -243,9 +247,9 @@ No se declaran permisos de red, cuentas, superposición, almacenamiento ni publi
 
 - `MonitorForegroundService`: monitorización continua con notificación persistente. Tipo `specialUse`.
 - `SystemEventReceiver`: eventos Bluetooth, DND, usuario y apagado.
-- `BootReceiver`: arranque y actualización de la app.
+- `BootReceiver`: arranque y actualización de la app; arranca el servicio en ese momento.
 - `NotificationActionReceiver`: acciones de notificaciones.
-- `AutomationAlarmReceiver`: inicio y fin del horario de automatización.
+- `AutomationAlarmReceiver`: inicio y fin del horario, cambios de hora o zona y permiso de alarmas exactas.
 - `BluetoothEnableProxyActivity`: solicitud de activación de Bluetooth desde una notificación.
 
 ### Alarmas

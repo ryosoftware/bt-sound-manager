@@ -49,11 +49,12 @@ The app performs no network requests and declares no `INTERNET` or `ACCESS_NETWO
 - All-day schedule or start/end times, including ranges that cross midnight.
 - Apply to all Bluetooth devices or to a selected set.
 - Configure the mode used when at least one selected device is connected and the mode used when none is connected.
-- Force the connected-devices mode and the no-devices mode independently, or only revert modes previously set by the app.
-- Reapplies immediately when an external change activates one direction's mode and the opposite direction is forced.
+- On Android 14 and earlier, force the connected-devices mode and the no-devices mode independently, or only revert modes previously set by the app. A change made elsewhere to one direction's mode is reapplied at once when the opposite direction is forced.
+- On Android 15 and later, the app contributes its own Do Not Disturb rules: it cannot turn off restrictions enabled by you or other apps, and forcing means reactivating a restrictive mode that you turn off.
+- Re-evaluate on demand from the automation notification, in case a connection or disconnection was missed.
 - Toggling a force option refreshes the automation notification without showing a blocked-mode warning.
 - Save the media volume before changing the mode and restore it afterwards.
-- Re-evaluates on boot (after 15 seconds), app update, app start, user change, interruption-filter change, schedule start and Bluetooth connection/disconnection.
+- Re-evaluates on boot (after 15 seconds), app update, user change, schedule start and end, time or time zone change, exact alarm permission grant and Bluetooth connection/disconnection.
 
 ### Reliability and background behavior
 
@@ -75,7 +76,7 @@ The app performs no network requests and declares no `INTERNET` or `ACCESS_NETWO
 
 Connection changes are captured from Bluetooth ACL broadcasts and combined with `BluetoothAdapter.getProfileProxy` / `BluetoothManager.getConnectedDevices` queries for classic, BLE, hearing-aid and LE Audio profiles. Events are stored in Room, settings in DataStore, and automation is coordinated through injected use cases.
 
-The interruption mode is applied with `NotificationManager.setInterruptionFilter`, and media volume is saved and restored through the audio manager. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design.
+The interruption mode is applied with `NotificationManager.setInterruptionFilter` up to Android 14 and with app-owned `AutomaticZenRule`s from Android 15, and media volume is saved and restored through the audio manager. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design.
 
 ## Requirements
 
@@ -131,7 +132,7 @@ Run the checks:
 | Serialization | Kotlin Serialization 1.13.0 |
 | Background work | WorkManager 2.12.0, AlarmManager |
 | Async | Coroutines and StateFlow |
-| Build | Android Gradle Plugin 9.5.1, Compose BOM 2026.09.00 |
+| Build | Android Gradle Plugin 9.5.3, Compose BOM 2026.11.01 |
 
 `minSdk` is 26 (Android 8.0); `compileSdk` and `targetSdk` are 37.
 
@@ -152,9 +153,8 @@ Only the `:app` module exists; layers are separated inside it.
 
 ## Testing
 
-- 132 unit tests covering automation planning, schedule windows, retention, event minimization, device merging, broadcast gating, ViewModel logic, JSON backup/restore, force-direction settings and activity-recreation signalling.
-- 3 instrumented tests covering navigation, event rendering and Room persistence.
-- Lint completes with no errors.
+- Unit tests for automation planning and coordination, schedule windows, retention, event minimization, device merging and cleanup, broadcast gating, ViewModels and JSON backup/restore.
+- Instrumented tests for navigation, event rendering and Room persistence.
 
 See [docs/TESTING.md](docs/TESTING.md) for the full strategy and the checks that require a physical device.
 

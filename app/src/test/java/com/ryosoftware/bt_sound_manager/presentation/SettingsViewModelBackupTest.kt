@@ -22,6 +22,7 @@ import com.ryosoftware.bt_sound_manager.domain.repository.BluetoothRepository
 import com.ryosoftware.bt_sound_manager.domain.repository.DeviceRepository
 import com.ryosoftware.bt_sound_manager.domain.repository.InterruptModeRepository
 import com.ryosoftware.bt_sound_manager.domain.repository.SettingsRepository
+import com.ryosoftware.bt_sound_manager.presentation.settings.SettingsEvent
 import com.ryosoftware.bt_sound_manager.presentation.settings.SettingsViewModel
 import com.ryosoftware.bt_sound_manager.service.AutomationCoordinator
 import com.ryosoftware.bt_sound_manager.service.MonitorServiceController
@@ -32,6 +33,7 @@ import io.mockk.verify
 import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -163,6 +165,19 @@ class SettingsViewModelBackupTest {
         assertEquals(45, settings.state.value.events.retentionDays)
         assertEquals(1, events.replacedEvents.size)
         verify { serviceController.sync(any()) }
+    }
+
+    @Test
+    fun reevaluateAutomationAsksTheCoordinatorAndReportsIt() = runTest {
+        val settings = FakeSettingsRepository(AppSettings())
+        val events = FakeEventRepository()
+        val backup = FakeBackupRepository(settings, events, backupContents(retentionDays = 30))
+
+        val viewModel = viewModel(settings, events, backup)
+        viewModel.reevaluateAutomation()
+
+        assertEquals(SettingsEvent.Reevaluated, viewModel.events.first())
+        coVerify(exactly = 1) { automationCoordinator.reevaluate() }
     }
 
     @Test

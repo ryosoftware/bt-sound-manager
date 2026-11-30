@@ -70,7 +70,7 @@ Cubren:
 
 - retirada de la regla propia al desactivar la automatización;
 - evaluaciones simultáneas sin solaparse;
-- reevaluación a petición;
+- reevaluación a petición, también desde Ajustes;
 - descarte de dispositivos que ya no están conectados;
 - alarma no programada sin dispositivos configurados;
 - borrado de eventos en lotes;

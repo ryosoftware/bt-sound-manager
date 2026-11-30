@@ -131,7 +131,7 @@ SystemEventReceiver → MonitorBroadcastHandler (DEFERRED)
 
 Así el receiver termina en pocos cientos de milisegundos y el sistema puede ejecutar el cambio algo después de los 3 segundos.
 
-La reevaluación se dispara en arranque, actualización de la app, cambio de usuario, alarmas de inicio y fin de horario y conexión/desconexión. Abrir la app no reevalúa la automatización; solo sincroniza el servicio en segundo plano. `AutomationCoordinator.apply()` se ejecuta en `Dispatchers.Default`, por lo que nunca bloquea el hilo principal. Nunca activa Bluetooth: si está apagado se evalúa como si no hubiera dispositivos conectados.
+La reevaluación se dispara en arranque, actualización de la app, cambio de usuario, alarmas de inicio y fin de horario, conexión/desconexión y a petición (notificación o Ajustes). Abrir la app no reevalúa la automatización; solo sincroniza el servicio en segundo plano. `AutomationCoordinator.apply()` se ejecuta en `Dispatchers.Default`, por lo que nunca bloquea el hilo principal. Nunca activa Bluetooth: si está apagado se evalúa como si no hubiera dispositivos conectados.
 
 ### Copia de seguridad y restauración
 

@@ -37,6 +37,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
@@ -133,6 +134,10 @@ fun SettingsScreen(
     LaunchedEffect(backupEvents) {
         backupEvents.collect { event ->
             val message = when (event) {
+                SettingsEvent.Reevaluated -> context.getString(R.string.automation_reevaluated)
+                SettingsEvent.ReevaluationFailed ->
+                    context.getString(R.string.automation_reevaluation_failed)
+
                 SettingsEvent.BackupSaved -> context.getString(R.string.backup_saved)
                 SettingsEvent.BackupFailed -> context.getString(R.string.backup_error)
                 SettingsEvent.RestoreInvalid -> context.getString(R.string.restore_invalid)
@@ -423,6 +428,22 @@ fun SettingsScreen(
                             state.notificationPolicyAccess,
                         leadingIcon = Icons.Outlined.Schedule,
                     )
+                    if (state.settings.automation.enabled) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.Start,
+                        ) {
+                            FilledTonalButton(
+                                onClick = viewModel::reevaluateAutomation,
+                                enabled = state.missingBluetoothPermissions.isEmpty() &&
+                                    state.notificationPolicyAccess,
+                            ) {
+                                Text(stringResource(R.string.action_reevaluate))
+                            }
+                        }
+                    }
                 }
             }
 

@@ -31,7 +31,7 @@ La app incluye:
    - modo cuando no hay dispositivos conectados
    - forzar el modo con dispositivos conectados y sin dispositivos conectados
    - restaurar el volumen multimedia
-   - reevaluar a petición desde la notificación
+   - reevaluar a petición desde la notificación y desde Ajustes
 8. Servicio en primer plano para detectar eventos Bluetooth, DND y cambios de usuario.
 9. Reactivación al volver el usuario, configurable en la automatización y dependiente de la detección activa, con intento de activación de Bluetooth y notificación accionable cuando el sistema lo requiera.
 10. Ajustes de notificación del sistema.

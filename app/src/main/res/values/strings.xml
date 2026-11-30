@@ -86,6 +86,8 @@
     <string name="app_info_summary">Open the system settings for this app.</string>
     <string name="notification_settings">Notification settings</string>
     <string name="automation_section">Automatic sound mode</string>
+    <string name="automation_reevaluated">Automation re-evaluated</string>
+    <string name="automation_reevaluation_failed">Could not re-evaluate the automation</string>
     <string name="enable_automation">Enable automation</string>
     <string name="automation_enabled_summary">The sound mode is managed automatically within the schedule.</string>
     <string name="automation_disabled_summary">The app will not change the sound mode.</string>

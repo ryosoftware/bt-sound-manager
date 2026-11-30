@@ -31,6 +31,7 @@ import com.ryosoftware.bt_sound_manager.service.MonitorServiceState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -44,6 +45,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 sealed interface SettingsEvent {
+    data object Reevaluated : SettingsEvent
+
+    data object ReevaluationFailed : SettingsEvent
+
     data object BackupSaved : SettingsEvent
 
     data object BackupFailed : SettingsEvent
@@ -203,6 +208,20 @@ class SettingsViewModel @Inject constructor(
                 }
                 delay(BATTERY_RECHECK_DELAY_MS)
             }
+        }
+    }
+
+    fun reevaluateAutomation() {
+        viewModelScope.launch {
+            val event = try {
+                automationCoordinator.reevaluate()
+                SettingsEvent.Reevaluated
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                SettingsEvent.ReevaluationFailed
+            }
+            eventsChannel.send(event)
         }
     }
 

@@ -80,6 +80,8 @@
     <string name="app_info_summary">Abrir los ajustes del sistema para esta app.</string>
     <string name="notification_settings">Ajustes de notificación</string>
     <string name="automation_section">Modo de sonido automático</string>
+    <string name="automation_reevaluated">Automatización reevaluada</string>
+    <string name="automation_reevaluation_failed">No se ha podido reevaluar la automatización</string>
     <string name="enable_automation">Activar automatización</string>
     <string name="automation_enabled_summary">El modo de sonido se gestiona automáticamente dentro del horario.</string>
     <string name="automation_disabled_summary">La app no cambiará el modo de sonido.</string>

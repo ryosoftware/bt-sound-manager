@@ -416,8 +416,10 @@ class AutomationCoordinator @Inject constructor(
      * Evaluation requested by the user, in case an event was missed. Asking for it
      * applies the mode that corresponds now, as if both directions were forced.
      */
-    suspend fun reevaluate() = operationMutex.withLock {
-        applyInternal(requestedByUser = true)
+    suspend fun reevaluate() = withContext(Dispatchers.Default) {
+        operationMutex.withLock {
+            applyInternal(requestedByUser = true)
+        }
     }
 
     suspend fun applyDelayed(

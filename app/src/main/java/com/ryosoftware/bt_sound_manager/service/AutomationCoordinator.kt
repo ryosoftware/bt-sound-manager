@@ -537,6 +537,14 @@ class AutomationCoordinator @Inject constructor(
         interruptModeRepository.currentMode()?.let(modeChangeTracker::markApplied)
     }
 
+    /**
+     * Called as soon as the boot is noticed: anything evaluated before [onBoot]
+     * must not rely on a timestamp of the previous boot.
+     */
+    suspend fun onBootStarted() = operationMutex.withLock {
+        runtimeStateRepository.clearLastExecution()
+    }
+
     suspend fun onBoot() = operationMutex.withLock {
         runtimeStateRepository.clearLastExecution()
         applyInternal(doNotDisplayOutsideSchedule = true)

@@ -30,6 +30,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -221,6 +222,15 @@ class AutomationModeOwnershipTest {
         connect(false, rebooted)
 
         assertEquals(normal, mode)
+    }
+
+    @Test
+    fun forgetsTheExecutionOfThePreviousBootAsSoonAsItStarts() = runBlocking {
+        connect(true)
+        assertNotEquals(0L, runtime.snapshot().lastExecutionElapsedTics)
+        newCoordinator().onBootStarted()
+
+        assertEquals(0L, runtime.snapshot().lastExecutionElapsedTics)
     }
 
     @Test

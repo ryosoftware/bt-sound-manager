@@ -265,3 +265,5 @@ Las notificaciones de dispositivo se emiten para cualquier dispositivo, sin filt
 - El comportamiento real de Bluetooth, DND y fabricantes requiere dispositivo físico.
 
 `BluetoothRepositoryImpl` conserva en caché los dispositivos conocidos por sus eventos. Cuando ninguna consulta lista uno de ellos, `StaleConnections` decide si se descarta: manda el estado del enlace (`BluetoothDevice.isConnected`, un método no público consultado por reflexión) y, si no está disponible, solo se descarta cuando todos los perfiles que lo listaban han respondido sin él.
+
+`BootReceiver` arranca el servicio en segundo plano mientras atiende el arranque o la actualización de la app, porque Android 12 y posteriores restringen hacerlo más tarde desde un worker. En el arranque descarta antes la marca de la última ejecución, que pertenece al arranque anterior. La evaluación de la automatización sigue a cargo de `MaintenanceWorker`.

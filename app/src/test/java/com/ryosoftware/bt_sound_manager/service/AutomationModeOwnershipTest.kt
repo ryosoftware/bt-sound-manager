@@ -157,6 +157,16 @@ class AutomationModeOwnershipTest {
     }
 
     @Test
+    fun reevaluatingAppliesTheModeEvenOverOneOfTheUser() = runBlocking {
+        connect(false)
+        userSets(InterruptMode.SILENT_ALL)
+        connected = true
+        coordinator.reevaluate()
+
+        assertEquals(dnd, mode)
+    }
+
+    @Test
     fun keepsModeThatTheUserHadAlreadySet() = runBlocking {
         connect(false)
         userSets(dnd)

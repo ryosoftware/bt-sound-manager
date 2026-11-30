@@ -88,9 +88,17 @@ class AutomationCoordinator @Inject constructor(
         deviceAddress: String? = null,
         deviceConnected: Boolean? = null,
         suppressBlockedNotification: Boolean = false,
+        requestedByUser: Boolean = false,
     ) {
         val settings = settingsRepository.snapshot()
-        val automation = settings.automation
+        val automation = if (requestedByUser) {
+            settings.automation.copy(
+                forceModeOnDevicesConnected = true,
+                forceModeOnDevicesDisconnected = true,
+            )
+        } else {
+            settings.automation
+        }
         val currentMode = interruptModeRepository.currentMode()
         settlePending(currentMode)
         releaseOwnershipIfModeChanged(currentMode)
@@ -401,6 +409,14 @@ class AutomationCoordinator @Inject constructor(
         } else {
             ordinal >= desiredMode.ordinal
         }
+
+    /**
+     * Evaluation requested by the user, in case an event was missed. Asking for it
+     * applies the mode that corresponds now, as if both directions were forced.
+     */
+    suspend fun reevaluate() = operationMutex.withLock {
+        applyInternal(requestedByUser = true)
+    }
 
     suspend fun applyDelayed(
         eventTimeMillis: Long,

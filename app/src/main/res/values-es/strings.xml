@@ -165,6 +165,7 @@
     <string name="notification_automation_not_applied_bluetooth_off">El Bluetooth está desactivado, pero el modo actual no permite su activación</string>
     <string name="notification_automation_no_permissions">Permisos insuficientes para cambiar el modo de sonido</string>
     <string name="notification_automation_external_change">El modo de sonido ha sido cambiado por el usuario u otra app</string>
+    <string name="action_reevaluate">Reevaluar</string>
     <string name="action_disable_automation">Desactivar automatización</string>
     <string name="action_enable_bluetooth">Activar Bluetooth</string>
     <string name="notification_background_text">Monitorizando Bluetooth en segundo plano</string>

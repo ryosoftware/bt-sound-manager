@@ -5,6 +5,8 @@ object AppActions {
         "com.ryosoftware.bt_sound_manager.ENABLE_BLUETOOTH"
     const val ACTION_TOGGLE_AUTOMATION =
         "com.ryosoftware.bt_sound_manager.TOGGLE_AUTOMATION"
+    const val ACTION_REEVALUATE =
+        "com.ryosoftware.bt_sound_manager.REEVALUATE"
     const val ACTION_AUTOMATION_ALARM =
         "com.ryosoftware.bt_sound_manager.AUTOMATION_ALARM"
 

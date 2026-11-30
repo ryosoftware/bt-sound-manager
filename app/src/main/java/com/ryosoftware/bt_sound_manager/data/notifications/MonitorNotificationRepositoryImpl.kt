@@ -174,6 +174,7 @@ class MonitorNotificationRepositoryImpl @Inject constructor(
             .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
+        // Android shows three actions at most, so they are added by priority.
         if (ruleSettingsId != null &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM
         ) {
@@ -189,20 +190,6 @@ class MonitorNotificationRepositoryImpl @Inject constructor(
                 0,
                 context.getString(R.string.action_open_rule_settings),
                 ruleIntent,
-            )
-        }
-        if (showToggleAutomationAction) {
-            val toggleIntent = PendingIntent.getBroadcast(
-                context,
-                REQUEST_TOGGLE_AUTOMATION,
-                Intent(context, NotificationActionReceiver::class.java)
-                    .setAction(AppActions.ACTION_TOGGLE_AUTOMATION),
-                pendingIntentFlags(),
-            )
-            builder.addAction(
-                0,
-                context.getString(R.string.action_disable_automation),
-                toggleIntent,
             )
         }
         if (showEnableBluetoothAction) {
@@ -231,6 +218,41 @@ class MonitorNotificationRepositoryImpl @Inject constructor(
                 0,
                 context.getString(R.string.allow),
                 policyIntent,
+            )
+        }
+        // Re-evaluating is left out rather than hiding any other action.
+        val otherActions = listOf(
+            ruleSettingsId != null,
+            showEnableBluetoothAction,
+            showPolicySettingsAction,
+            showToggleAutomationAction,
+        ).count { it }
+        if (otherActions < MAX_NOTIFICATION_ACTIONS) {
+            val reevaluateIntent = PendingIntent.getBroadcast(
+                context,
+                REQUEST_REEVALUATE,
+                Intent(context, NotificationActionReceiver::class.java)
+                    .setAction(AppActions.ACTION_REEVALUATE),
+                pendingIntentFlags(),
+            )
+            builder.addAction(
+                0,
+                context.getString(R.string.action_reevaluate),
+                reevaluateIntent,
+            )
+        }
+        if (showToggleAutomationAction) {
+            val toggleIntent = PendingIntent.getBroadcast(
+                context,
+                REQUEST_TOGGLE_AUTOMATION,
+                Intent(context, NotificationActionReceiver::class.java)
+                    .setAction(AppActions.ACTION_TOGGLE_AUTOMATION),
+                pendingIntentFlags(),
+            )
+            builder.addAction(
+                0,
+                context.getString(R.string.action_disable_automation),
+                toggleIntent,
             )
         }
         notify(ID_AUTOMATION, builder.build())
@@ -370,5 +392,7 @@ class MonitorNotificationRepositoryImpl @Inject constructor(
         const val REQUEST_POLICY_SETTINGS = 208
         const val REQUEST_BLUETOOTH_ON = 209
         const val REQUEST_RULE_SETTINGS = 210
+        const val REQUEST_REEVALUATE = 211
+        const val MAX_NOTIFICATION_ACTIONS = 3
     }
 }

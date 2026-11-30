@@ -28,15 +28,23 @@ class NotificationActionReceiver : BroadcastReceiver() {
                 )
             }
 
-            AppActions.ACTION_TOGGLE_AUTOMATION -> {
-                val pendingResult = goAsync()
-                CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
-                    try {
-                        automationCoordinator.toggleAutomation()
-                    } finally {
-                        pendingResult.finish()
-                    }
-                }
+            AppActions.ACTION_TOGGLE_AUTOMATION -> runAsync {
+                automationCoordinator.toggleAutomation()
+            }
+
+            AppActions.ACTION_REEVALUATE -> runAsync {
+                automationCoordinator.reevaluate()
+            }
+        }
+    }
+
+    private fun runAsync(action: suspend () -> Unit) {
+        val pendingResult = goAsync()
+        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+            try {
+                action()
+            } finally {
+                pendingResult.finish()
             }
         }
     }

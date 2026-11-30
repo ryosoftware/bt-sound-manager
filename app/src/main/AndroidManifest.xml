@@ -124,6 +124,7 @@
             <intent-filter>
                 <action android:name="com.ryosoftware.bt_sound_manager.ENABLE_BLUETOOTH" />
                 <action android:name="com.ryosoftware.bt_sound_manager.TOGGLE_AUTOMATION" />
+                <action android:name="com.ryosoftware.bt_sound_manager.REEVALUATE" />
             </intent-filter>
 
         </receiver>

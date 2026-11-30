@@ -18,7 +18,9 @@ import com.ryosoftware.bt_sound_manager.core.util.normalizeAddress
 import com.ryosoftware.bt_sound_manager.domain.model.BluetoothDeviceInfo
 import com.ryosoftware.bt_sound_manager.domain.model.BluetoothSnapshot
 import com.ryosoftware.bt_sound_manager.domain.repository.BluetoothRepository
+import com.ryosoftware.bt_sound_manager.domain.usecase.StaleConnections
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.resume
@@ -57,6 +59,9 @@ class BluetoothRepositoryImpl @Inject constructor(
     private val queryMutex = Mutex()
     private val connectedState = MutableStateFlow<List<BluetoothDeviceInfo>>(emptyList())
 
+    /** Profiles that have listed each device since it connected. */
+    private val reportedBy = ConcurrentHashMap<String, Set<Int>>()
+
     override fun isSupported(): Boolean = adapter != null
 
     override fun hasPermissions(): Boolean = BluetoothPermissions.isGranted(context)
@@ -93,27 +98,50 @@ class BluetoothRepositoryImpl @Inject constructor(
         }
 
         val devices = linkedMapOf<String, BluetoothDeviceInfo>()
+        val answered = mutableSetOf<Int>()
+        val sources = mutableMapOf<String, Set<Int>>()
+
+        fun add(profile: Int, info: BluetoothDeviceInfo) {
+            devices[info.address] = mergeDevice(devices[info.address], info)
+            sources[info.address] = sources[info.address].orEmpty() + profile
+        }
 
         coroutineScope {
             PROXY_CONNECTED_PROFILES.map { profile ->
-                async { connectedDevicesForProfile(profile) }
+                async { profile to connectedDevicesForProfile(profile) }
             }.awaitAll()
-        }.flatten().forEach { info ->
-            devices[info.address] = mergeDevice(devices[info.address], info)
+        }.forEach { (profile, reported) ->
+            if (reported != null) {
+                answered.add(profile)
+                reported.forEach { add(profile, it) }
+            }
         }
 
         GATT_PROFILES.forEach { profile ->
             runCatching { manager.getConnectedDevices(profile) }
                 .getOrNull()
-                .orEmpty()
-                .forEach { device ->
-                    val info = device.toInfo(connected = true)
-                    devices[info.address] = mergeDevice(devices[info.address], info)
+                ?.let { reported ->
+                    answered.add(profile)
+                    reported.forEach { add(profile, it.toInfo(connected = true)) }
                 }
         }
 
-        connectedState.value.associateBy { it.address }.forEach { (address, info) ->
-            devices.putIfAbsent(address, info)
+        sources.forEach { (address, profiles) ->
+            reportedBy.merge(address, profiles) { known, new -> known + new }
+        }
+
+        connectedState.value.forEach { info ->
+            if (info.address in devices) return@forEach
+            val keep = StaleConnections.shouldKeep(
+                linkConnected = linkState(info.address),
+                reportedBy = reportedBy[info.address].orEmpty(),
+                answered = answered,
+            )
+            if (keep) {
+                devices[info.address] = info
+            } else {
+                reportedBy.remove(info.address)
+            }
         }
 
         val result = devices.values.sortedBy { it.name.lowercase() }
@@ -128,6 +156,8 @@ class BluetoothRepositoryImpl @Inject constructor(
     override fun updateConnectionState(address: String?, name: String?, connected: Boolean) {
         val normalized = normalizeAddress(address) ?: return
         val current = connectedState.value
+        // A new connection or disconnection starts again.
+        reportedBy.remove(normalized)
         if (!connected) {
             connectedState.value = current.filterNot { it.address == normalized }
             return
@@ -153,6 +183,7 @@ class BluetoothRepositoryImpl @Inject constructor(
     }
 
     override fun clearConnectionState() {
+        reportedBy.clear()
         connectedState.value = emptyList()
     }
 
@@ -206,8 +237,8 @@ class BluetoothRepositoryImpl @Inject constructor(
     }
 
     @SuppressLint("MissingPermission")
-    private suspend fun connectedDevicesForProfile(profile: Int): List<BluetoothDeviceInfo> {
-        val adapter = adapter ?: return emptyList()
+    private suspend fun connectedDevicesForProfile(profile: Int): List<BluetoothDeviceInfo>? {
+        val adapter = adapter ?: return null
         return withTimeoutOrNull(PROFILE_QUERY_TIMEOUT_MILLIS) {
             suspendCancellableCoroutine { continuation ->
                 var proxy: BluetoothProfile? = null
@@ -217,7 +248,8 @@ class BluetoothRepositoryImpl @Inject constructor(
                     runCatching { adapter.closeProfileProxy(profile, bluetoothProfile) }
                 }
 
-                fun finish(result: List<BluetoothDeviceInfo>) {
+                // A null result means that the profile could not be queried.
+                fun finish(result: List<BluetoothDeviceInfo>?) {
                     if (finished) return
                     finished = true
                     proxy?.let(::closeProxy)
@@ -235,19 +267,19 @@ class BluetoothRepositoryImpl @Inject constructor(
                         val devices = runCatching {
                             service.connectedDevices.orEmpty()
                                 .map { it.toInfo(connected = true) }
-                        }.getOrDefault(emptyList())
+                        }.getOrNull()
                         finish(devices)
                     }
 
                     override fun onServiceDisconnected(p: Int) {
-                        finish(emptyList())
+                        finish(null)
                     }
                 }
 
                 val requested = runCatching {
                     adapter.getProfileProxy(context, listener, profile)
                 }.getOrDefault(false)
-                if (!requested) finish(emptyList())
+                if (!requested) finish(null)
 
                 continuation.invokeOnCancellation {
                     if (!finished) {
@@ -257,8 +289,18 @@ class BluetoothRepositoryImpl @Inject constructor(
                     }
                 }
             }
-        } ?: emptyList()
+        }
     }
+
+    /**
+     * Whether the system has a link with the device. The method is not part of the
+     * public API, so null is returned when it cannot be used.
+     */
+    @SuppressLint("DiscouragedPrivateApi", "PrivateApi")
+    private fun linkState(address: String): Boolean? = runCatching {
+        val device = adapter?.getRemoteDevice(address) ?: return@runCatching null
+        BluetoothDevice::class.java.getMethod("isConnected").invoke(device) as? Boolean
+    }.getOrNull()
 
     private fun mergeDevice(
         existing: BluetoothDeviceInfo?,

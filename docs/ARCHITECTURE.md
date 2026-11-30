@@ -263,3 +263,5 @@ Las notificaciones de dispositivo se emiten para cualquier dispositivo, sin filt
 - Cuando el receiver delega en WorkManager, el cambio de modo puede ejecutarse algo después de los 3 segundos según las restricciones del sistema.
 - La comprobación de timeout de un intento también usa WorkManager; puede ejecutarse algo después de los 5 segundos y, si el proceso muere antes, el intento permanece sin transformar en fallo.
 - El comportamiento real de Bluetooth, DND y fabricantes requiere dispositivo físico.
+
+`BluetoothRepositoryImpl` conserva en caché los dispositivos conocidos por sus eventos. Cuando ninguna consulta lista uno de ellos, `StaleConnections` decide si se descarta: manda el estado del enlace (`BluetoothDevice.isConnected`, un método no público consultado por reflexión) y, si no está disponible, solo se descarta cuando todos los perfiles que lo listaban han respondido sin él.

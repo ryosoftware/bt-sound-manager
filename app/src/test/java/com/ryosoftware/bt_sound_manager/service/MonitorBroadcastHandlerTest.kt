@@ -127,7 +127,7 @@ class MonitorBroadcastHandlerTest {
         )
 
         coVerify(exactly = 0) {
-            eventProcessor.onUserForeground(any())
+            eventProcessor.onUserSwitch(any())
         }
     }
 
@@ -154,7 +154,7 @@ class MonitorBroadcastHandlerTest {
         )
 
         coVerify(exactly = 1) {
-            eventProcessor.onUserForeground(dispatch = AutomationDispatch.DEFERRED)
+            eventProcessor.onUserSwitch(dispatch = AutomationDispatch.DEFERRED)
         }
     }
 
@@ -169,7 +169,7 @@ class MonitorBroadcastHandlerTest {
         )
 
         coVerify(exactly = 0) {
-            eventProcessor.onUserForeground(any())
+            eventProcessor.onUserSwitch(any())
         }
     }
 
@@ -183,7 +183,7 @@ class MonitorBroadcastHandlerTest {
         )
 
         coVerify(exactly = 0) {
-            eventProcessor.onUserForeground(any())
+            eventProcessor.onUserSwitch(any())
         }
     }
 
@@ -198,8 +198,21 @@ class MonitorBroadcastHandlerTest {
         )
 
         coVerify(exactly = 0) {
-            eventProcessor.onUserForeground(any())
+            eventProcessor.onUserSwitch(any())
         }
+    }
+
+    @Test
+    fun serviceTreatsUserPresentAsUnlockInsteadOfUserSwitch() = runBlocking {
+        MonitorServiceState.setRunning(true)
+        mockSettings(detectBluetoothEvents = true, reactivateOnUserChange = true)
+
+        handler.handle(Intent(Intent.ACTION_USER_PRESENT), MonitorBroadcastSource.SERVICE)
+
+        coVerify(exactly = 1) {
+            eventProcessor.onUserForeground(dispatch = AutomationDispatch.DIRECT)
+        }
+        coVerify(exactly = 0) { eventProcessor.onUserSwitch(any()) }
     }
 
     private fun mockSettings(

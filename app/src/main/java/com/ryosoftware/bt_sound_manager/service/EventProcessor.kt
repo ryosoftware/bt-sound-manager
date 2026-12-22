@@ -133,6 +133,15 @@ class EventProcessor @Inject constructor(
         }
     }
 
+    /** Returning to the user selects the mode again, like a device state change. */
+    suspend fun onUserSwitch(dispatch: AutomationDispatch = AutomationDispatch.DIRECT) {
+        if (dispatch == AutomationDispatch.DEFERRED) {
+            automationApplyScheduler.scheduleUserForeground(ignoreManualSuppression = true)
+        } else {
+            automationCoordinator.onUserForeground(ignoreManualSuppression = true)
+        }
+    }
+
     suspend fun onUserBackground() {
         // Nothing to do until the user comes back to the foreground.
     }

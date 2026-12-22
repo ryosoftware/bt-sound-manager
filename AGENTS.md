@@ -189,7 +189,7 @@ Incluye:
 - Se descarta el evento si el estado del dispositivo cambió de nuevo.
 - Las operaciones del coordinador se ejecutan de una en una.
 - «Reevaluar» consulta de nuevo los dispositivos y aplica el modo que corresponda como si ambas direcciones estuvieran forzadas.
-- En Android 15 o superior se usan reglas propias de No molestar: no se pueden retirar restricciones ajenas; forzar significa reactivar un modo restrictivo que el usuario apague; no hay intentos pendientes ni propiedad del modo; la regla se retira al desactivar la automatización o quedarse sin dispositivos. Las reglas siguientes sobre modo actual, propiedad, forzado e intentos se aplican a Android 14 o anterior (ver `docs/FEATURES.md`).
+- En Android 15 o superior se usan reglas propias de No molestar: no se pueden retirar restricciones ajenas; forzar significa reactivar un modo restrictivo que el usuario apague; no hay intentos pendientes ni propiedad del modo; la regla se retira al desactivar la automatización o quedarse sin dispositivos. Los eventos reales de conexión y desconexión Bluetooth, el cambio de usuario detectado por el servicio y «Reevaluar» seleccionan de nuevo el modo e ignoran una señal obsoleta de desactivación manual. Las reglas siguientes sobre modo actual, propiedad, forzado e intentos se aplican a Android 14 o anterior (ver `docs/FEATURES.md`).
 - Si el modo actual ya es el deseado, no se vuelve a aplicar.
 - Cada cambio real de modo se registra como evento de historial con su causa y el modo aplicado, una vez confirmado.
 - El modo aplicado se guarda en el estado interno solo al confirmar, no al intentar.

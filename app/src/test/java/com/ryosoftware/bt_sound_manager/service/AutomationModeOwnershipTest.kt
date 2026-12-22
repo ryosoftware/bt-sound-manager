@@ -237,6 +237,7 @@ class AutomationModeOwnershipTest {
 
     @Test
     fun forgetsTheExecutionOfThePreviousBootAsSoonAsItStarts() = runBlocking {
+        connect(false)
         connect(true)
         assertNotEquals(0L, runtime.snapshot().lastExecutionElapsedTics)
         newCoordinator().onBootStarted()

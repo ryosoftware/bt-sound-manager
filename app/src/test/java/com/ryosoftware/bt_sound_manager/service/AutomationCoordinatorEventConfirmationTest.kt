@@ -698,6 +698,73 @@ class AutomationCoordinatorEventConfirmationTest {
         }
     }
 
+    @Test
+    fun deviceEventAppliesOwnRuleOverStaleManualSuppression() = runBlocking {
+        givenStaleOwnRuleSuppression()
+
+        coordinator.applyForEvent(
+            eventTimeMillis = 1_000L,
+            deviceAddress = device().address,
+            connected = true,
+        )
+
+        verify(exactly = 1) { interruptModeRepository.applyOwnRule(InterruptMode.DO_NOT_DISTURB) }
+        coVerify(exactly = 1) {
+            eventRepository.addEvent(
+                match { it.type == BluetoothEventType.AUTOMATION_APPLIED_CONNECTED },
+            )
+        }
+        coVerify(exactly = 0) {
+            eventRepository.addEvent(
+                match { it.type == BluetoothEventType.AUTOMATION_FAILED_CONNECTED },
+            )
+        }
+    }
+
+    @Test
+    fun nonDeviceEvaluationStillRespectsManualSuppression() = runBlocking {
+        givenStaleOwnRuleSuppression()
+        every { interruptModeRepository.currentMode() } returns InterruptMode.NORMAL
+
+        coordinator.apply()
+
+        verify(exactly = 0) { interruptModeRepository.applyOwnRule(any()) }
+        coVerify(exactly = 1) {
+            eventRepository.addEvent(
+                match { it.type == BluetoothEventType.AUTOMATION_FAILED_CONNECTED },
+            )
+        }
+    }
+
+    @Test
+    fun userSwitchAppliesOwnRuleOverStaleManualSuppression() = runBlocking {
+        givenStaleOwnRuleSuppression()
+
+        coordinator.onUserForeground(ignoreManualSuppression = true)
+
+        verify(exactly = 1) { interruptModeRepository.applyOwnRule(InterruptMode.DO_NOT_DISTURB) }
+        coVerify(exactly = 0) {
+            eventRepository.addEvent(
+                match { it.type == BluetoothEventType.AUTOMATION_FAILED_CONNECTED },
+            )
+        }
+    }
+
+    private fun givenStaleOwnRuleSuppression() {
+        givenOwnRule(OwnRuleStatus.CHANGED, effective = InterruptMode.NORMAL)
+        coEvery { settingsRepository.snapshot() } returns settings(forceConnected = false)
+        coEvery { runtimeStateRepository.snapshot() } returns AutomationRuntimeState(
+            lastAppliedMode = InterruptMode.DO_NOT_DISTURB,
+            lastExecutionElapsedTics = 1_000L,
+            ownsMode = true,
+        )
+        every { interruptModeRepository.currentMode() } returnsMany listOf(
+            InterruptMode.NORMAL,
+            InterruptMode.DO_NOT_DISTURB,
+        )
+        every { bluetoothRepository.isDeviceConnected(any()) } returns true
+    }
+
     private fun givenOwnRule(status: OwnRuleStatus, effective: InterruptMode) {
         coEvery { settingsRepository.snapshot() } returns settings()
         every { interruptModeRepository.usesOwnRule } returns true

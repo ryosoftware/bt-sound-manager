@@ -88,6 +88,14 @@ class WorkManagerAutomationApplySchedulerTest {
     }
 
     @Test
+    fun scheduleUserForegroundIgnoringManualSuppressionEnqueuesWork() {
+        scheduler.scheduleUserForeground(ignoreManualSuppression = true)
+
+        val info = singleWork(WorkManagerAutomationApplyScheduler.WORK_USER_FOREGROUND)
+        assertNotEquals(WorkInfo.State.FAILED, info.state)
+    }
+
+    @Test
     fun scheduleAttemptTimeoutEnqueuesWork() {
         scheduler.scheduleAttemptTimeout()
 

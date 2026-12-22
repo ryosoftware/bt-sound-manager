@@ -70,6 +70,7 @@ class AutomationCoordinator @Inject constructor(
         deviceAddress: String? = null,
         deviceConnected: Boolean? = null,
         suppressBlockedNotification: Boolean = false,
+        ignoreManualSuppression: Boolean = false,
     ) = withContext(Dispatchers.Default) {
         operationMutex.withLock {
             applyInternal(
@@ -78,6 +79,7 @@ class AutomationCoordinator @Inject constructor(
                 deviceAddress = deviceAddress,
                 deviceConnected = deviceConnected,
                 suppressBlockedNotification = suppressBlockedNotification,
+                ignoreManualSuppression = ignoreManualSuppression,
             )
         }
     }
@@ -89,6 +91,7 @@ class AutomationCoordinator @Inject constructor(
         deviceConnected: Boolean? = null,
         suppressBlockedNotification: Boolean = false,
         requestedByUser: Boolean = false,
+        ignoreManualSuppression: Boolean = false,
     ) {
         val settings = settingsRepository.snapshot()
         val automation = if (requestedByUser) {
@@ -144,10 +147,12 @@ class AutomationCoordinator @Inject constructor(
         )
 
         // With an own rule, whatever else restricts the sound does not block the app.
-        // The exception is respecting that the user has turned the rule off.
+        // An actual device state change selects a new desired mode, so an old
+        // "the user turned the rule off" signal must not block it.
         val useOwnRule = interruptModeRepository.usesOwnRule &&
             plan.outcome in RULE_OUTCOMES &&
-            !isTurnedOffByUser(plan.desiredMode, currentMode, runtime, automation)
+            (ignoreManualSuppression ||
+                !isTurnedOffByUser(plan.desiredMode, currentMode, runtime, automation))
         if (useOwnRule) {
             applyThroughOwnRule(plan.desiredMode, monitoredConnected, bluetoothEnabled)
             scheduler.scheduleNextTransition(automation)
@@ -418,7 +423,7 @@ class AutomationCoordinator @Inject constructor(
      */
     suspend fun reevaluate() = withContext(Dispatchers.Default) {
         operationMutex.withLock {
-            applyInternal(requestedByUser = true)
+            applyInternal(requestedByUser = true, ignoreManualSuppression = true)
         }
     }
 
@@ -449,6 +454,8 @@ class AutomationCoordinator @Inject constructor(
             doNotDisplayOutsideSchedule = true,
             deviceAddress = deviceAddress,
             deviceConnected = connected,
+            // A Bluetooth state change selects the mode for the new situation.
+            ignoreManualSuppression = true,
         )
     }
 
@@ -554,10 +561,11 @@ class AutomationCoordinator @Inject constructor(
         applyInternal(doNotDisplayOutsideSchedule = true)
     }
 
-    suspend fun onUserForeground() {
+    suspend fun onUserForeground(ignoreManualSuppression: Boolean = false) {
         apply(
             doNotCheckEnabled = false,
             doNotDisplayOutsideSchedule = true,
+            ignoreManualSuppression = ignoreManualSuppression,
         )
         if (!bluetoothRepository.isEnabled() && !bluetoothRepository.tryEnableBluetooth()) {
             notificationRepository.showBluetoothDisabled()

@@ -101,9 +101,14 @@ class MonitorBroadcastHandler @Inject constructor(
                 false
             }
 
-            Intent.ACTION_USER_FOREGROUND,
-            Intent.ACTION_USER_PRESENT,
-            -> {
+            Intent.ACTION_USER_FOREGROUND -> {
+                if (handleUser) {
+                    eventProcessor.onUserSwitch(dispatch = dispatch)
+                }
+                false
+            }
+
+            Intent.ACTION_USER_PRESENT -> {
                 if (handleUser) {
                     eventProcessor.onUserForeground(dispatch = dispatch)
                 }

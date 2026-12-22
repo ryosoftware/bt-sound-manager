@@ -133,6 +133,7 @@ Android 15 o superior (reglas propias de No molestar):
 - si la regla está desactivada en el sistema, se registra el fallo y se ofrece abrir sus ajustes;
 - el forzado significa «reactivar si lo desactivo»: solo se ofrece para un modo que restrinja el sonido y se ignora para el modo normal, conservando su valor;
 - sin forzado, si el usuario apaga la regla se respeta hasta que cambie el modo deseado o se reinicie el dispositivo; entretanto, una reevaluación puede indicar que el modo no se ha aplicado;
+- una conexión o desconexión Bluetooth real vuelve a seleccionar el modo y aplica la regla aunque quedara una señal obsoleta de desactivación manual; el cambio de usuario detectado por el servicio y «Reevaluar» tienen el mismo efecto;
 - con forzado, la reactivación es inmediata si al apagarla queda activo el modo configurado del otro lado (por ejemplo, Normal); en otro caso, ocurre en la siguiente reevaluación;
 - al desactivar la automatización o quedarse sin dispositivos configurados, la app retira su regla;
 - si la opción está activa, el volumen multimedia se restaura justo después de cambiar la regla.

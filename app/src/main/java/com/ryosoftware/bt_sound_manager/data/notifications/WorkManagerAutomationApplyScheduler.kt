@@ -56,7 +56,7 @@ class WorkManagerAutomationApplyScheduler @Inject constructor(
         )
     }
 
-    override fun scheduleUserForeground() {
+    override fun scheduleUserForeground(ignoreManualSuppression: Boolean) {
         enqueue(
             WORK_USER_FOREGROUND,
             OneTimeWorkRequestBuilder<AutomationApplyWorker>()
@@ -64,6 +64,8 @@ class WorkManagerAutomationApplyScheduler @Inject constructor(
                     workDataOf(
                         AutomationApplyWorker.KEY_TRIGGER to
                             AutomationApplyWorker.TRIGGER_USER_FOREGROUND,
+                        AutomationApplyWorker.KEY_IGNORE_MANUAL_SUPPRESSION to
+                            ignoreManualSuppression,
                     ),
                 )
                 .build(),

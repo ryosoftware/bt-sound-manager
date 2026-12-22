@@ -69,6 +69,9 @@ Cubren:
 - mapeo de preferencias y valores por defecto.
 
 - retirada de la regla propia al desactivar la automatización;
+- conexión con estado interno obsoleto que aplica la regla propia y no registra un fallo;
+- evaluación sin evento de dispositivo que sigue respetando la desactivación manual;
+- distinción entre `ACTION_USER_FOREGROUND` y `ACTION_USER_PRESENT`;
 - evaluaciones simultáneas sin solaparse;
 - reevaluación a petición, también desde Ajustes;
 - descarte de dispositivos que ya no están conectados;

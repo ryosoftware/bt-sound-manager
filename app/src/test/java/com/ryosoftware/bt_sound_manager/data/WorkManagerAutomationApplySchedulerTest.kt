@@ -79,21 +79,7 @@ class WorkManagerAutomationApplySchedulerTest {
         assertNotEquals(WorkInfo.State.FAILED, info.state)
     }
 
-    @Test
-    fun scheduleUserForegroundEnqueuesWork() {
-        scheduler.scheduleUserForeground()
 
-        val info = singleWork(WorkManagerAutomationApplyScheduler.WORK_USER_FOREGROUND)
-        assertNotEquals(WorkInfo.State.FAILED, info.state)
-    }
-
-    @Test
-    fun scheduleUserForegroundIgnoringManualSuppressionEnqueuesWork() {
-        scheduler.scheduleUserForeground(ignoreManualSuppression = true)
-
-        val info = singleWork(WorkManagerAutomationApplyScheduler.WORK_USER_FOREGROUND)
-        assertNotEquals(WorkInfo.State.FAILED, info.state)
-    }
 
     @Test
     fun scheduleAttemptTimeoutEnqueuesWork() {

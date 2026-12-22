@@ -48,7 +48,6 @@ data class AutomationSettings(
 
 data class BackgroundSettings(
     val detectBluetoothEvents: Boolean = false,
-    val reactivateOnUserChange: Boolean = false,
 ) {
     val anyEnabled: Boolean
         get() = detectBluetoothEvents

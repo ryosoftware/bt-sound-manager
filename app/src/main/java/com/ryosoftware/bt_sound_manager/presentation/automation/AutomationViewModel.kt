@@ -135,15 +135,6 @@ class AutomationViewModel @Inject constructor(
         it.copy(restoreMediaVolume = value)
     }
 
-    fun setReactivateOnUserChange(value: Boolean) {
-        viewModelScope.launch {
-            settingsRepository.updateBackground {
-                it.copy(reactivateOnUserChange = value)
-            }
-            serviceController.sync(settingsRepository.snapshot().background)
-        }
-    }
-
     fun setModeWhenConnected(mode: InterruptMode) {
         val current = uiState.value.automation
         if (mode == current.modeWhenNone) {

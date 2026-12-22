@@ -56,22 +56,6 @@ class WorkManagerAutomationApplyScheduler @Inject constructor(
         )
     }
 
-    override fun scheduleUserForeground(ignoreManualSuppression: Boolean) {
-        enqueue(
-            WORK_USER_FOREGROUND,
-            OneTimeWorkRequestBuilder<AutomationApplyWorker>()
-                .setInputData(
-                    workDataOf(
-                        AutomationApplyWorker.KEY_TRIGGER to
-                            AutomationApplyWorker.TRIGGER_USER_FOREGROUND,
-                        AutomationApplyWorker.KEY_IGNORE_MANUAL_SUPPRESSION to
-                            ignoreManualSuppression,
-                    ),
-                )
-                .build(),
-        )
-    }
-
     override fun scheduleAttemptTimeout() {
         enqueue(
             WORK_ATTEMPT_TIMEOUT,
@@ -103,7 +87,6 @@ class WorkManagerAutomationApplyScheduler @Inject constructor(
     internal companion object {
         const val WORK_DEVICE_EVENT = "automation-apply-device-event"
         const val WORK_INTERRUPTION = "automation-apply-interruption"
-        const val WORK_USER_FOREGROUND = "automation-apply-user"
         const val WORK_ATTEMPT_TIMEOUT = "automation-attempt-timeout"
         private const val ATTEMPT_TIMEOUT_MARGIN_MILLIS = 1_000L
     }

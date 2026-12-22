@@ -51,9 +51,7 @@ Cubren:
 - minimización de pares de eventos;
 - fusión de dispositivos emparejados y conectados;
 - inclusión de dispositivos seleccionados aunque no estén emparejados ni conectados, con la dirección como nombre de reserva;
-- «Detección activa» como única opción que arranca el servicio y dependencia de la reactivación al cambiar de usuario;
-- persistencia independiente de detección y reactivación, también en copias de seguridad;
-- gateo de `USER_FOREGROUND` por detección activa;
+- «Detección activa» como única opción que arranca el servicio;
 - bloqueo de detección y automatización sin permiso de Bluetooth y de automatización sin acceso a No molestar;
 - gating del `MonitorBroadcastHandler` entre servicio y receiver, incluido el permiso de Bluetooth;
 - encolado único de la automatización diferida con WorkManager;
@@ -71,7 +69,6 @@ Cubren:
 - retirada de la regla propia al desactivar la automatización;
 - conexión con estado interno obsoleto que aplica la regla propia y no registra un fallo;
 - evaluación sin evento de dispositivo que sigue respetando la desactivación manual;
-- distinción entre `ACTION_USER_FOREGROUND` y `ACTION_USER_PRESENT`;
 - evaluaciones simultáneas sin solaparse;
 - reevaluación a petición, también desde Ajustes;
 - descarte de dispositivos que ya no están conectados;
@@ -145,7 +142,6 @@ No se puede certificar en emulador:
 - comprobación de timeout real con WorkManager y notificación de fallo;
 - activación de Bluetooth desde una notificación;
 - comportamiento tras reinicio del dispositivo;
-- cambio de usuario real;
 - diferencias de fabricantes (MIUI, Samsung, etc.);
 - alarmas exactas con el dispositivo en reposo;
 - consumo de batería real;

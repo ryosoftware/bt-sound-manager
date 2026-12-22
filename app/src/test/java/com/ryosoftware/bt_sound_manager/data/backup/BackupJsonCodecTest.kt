@@ -113,7 +113,6 @@ class BackupJsonCodecTest {
                 ),
                 background = BackgroundSettings(
                     detectBluetoothEvents = false,
-                    reactivateOnUserChange = true,
                 ),
                 events = EventsSettings(retentionDays = 500),
             ),
@@ -305,7 +304,6 @@ class BackupJsonCodecTest {
             ),
             background = BackgroundSettings(
                 detectBluetoothEvents = true,
-                reactivateOnUserChange = false,
             ),
             appearance = AppearanceSettings(
                 themeMode = ThemeMode.DARK,

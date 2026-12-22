@@ -121,7 +121,6 @@ class BackupJsonCodec @Inject constructor() {
         ),
         background = BackgroundDto(
             detectBluetoothEvents = background.detectBluetoothEvents,
-            reactivateOnUserChange = background.reactivateOnUserChange,
         ),
         appearance = AppearanceDto(
             themeMode = appearance.themeMode.storageValue,
@@ -160,7 +159,6 @@ class BackupJsonCodec @Inject constructor() {
             ),
             background = BackgroundSettings(
                 detectBluetoothEvents = background.detectBluetoothEvents,
-                reactivateOnUserChange = background.reactivateOnUserChange,
             ),
             appearance = AppearanceSettings(
                 themeMode = parseThemeMode(appearance.themeMode),
@@ -324,7 +322,6 @@ internal data class ScheduleDto(
 @Serializable
 internal data class BackgroundDto(
     val detectBluetoothEvents: Boolean,
-    val reactivateOnUserChange: Boolean,
 )
 
 @Serializable

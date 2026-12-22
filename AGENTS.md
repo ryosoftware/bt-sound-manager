@@ -189,7 +189,7 @@ Incluye:
 - Se descarta el evento si el estado del dispositivo cambió de nuevo.
 - Las operaciones del coordinador se ejecutan de una en una.
 - «Reevaluar» consulta de nuevo los dispositivos y aplica el modo que corresponda como si ambas direcciones estuvieran forzadas.
-- En Android 15 o superior se usan reglas propias de No molestar: no se pueden retirar restricciones ajenas; forzar significa reactivar un modo restrictivo que el usuario apague; no hay intentos pendientes ni propiedad del modo; la regla se retira al desactivar la automatización o quedarse sin dispositivos. Los eventos reales de conexión y desconexión Bluetooth, el cambio de usuario detectado por el servicio y «Reevaluar» seleccionan de nuevo el modo e ignoran una señal obsoleta de desactivación manual. Las reglas siguientes sobre modo actual, propiedad, forzado e intentos se aplican a Android 14 o anterior (ver `docs/FEATURES.md`).
+- En Android 15 o superior se usan reglas propias de No molestar: no se pueden retirar restricciones ajenas; forzar significa reactivar un modo restrictivo que el usuario apague; no hay intentos pendientes ni propiedad del modo; la regla se retira al desactivar la automatización o quedarse sin dispositivos. Los eventos reales de conexión y desconexión Bluetooth y «Reevaluar» seleccionan de nuevo el modo e ignoran una señal obsoleta de desactivación manual. Las reglas siguientes sobre modo actual, propiedad, forzado e intentos se aplican a Android 14 o anterior (ver `docs/FEATURES.md`).
 - Si el modo actual ya es el deseado, no se vuelve a aplicar.
 - Cada cambio real de modo se registra como evento de historial con su causa y el modo aplicado, una vez confirmado.
 - El modo aplicado se guarda en el estado interno solo al confirmar, no al intentar.
@@ -203,14 +203,13 @@ Incluye:
 - La automatización se reevalúa en:
   - arranque del dispositivo, con un retraso de 15 segundos
   - actualización de la app
-  - cambio de usuario
   - alarmas de inicio y fin de horario
   - cambios de hora o zona horaria y concesión del permiso de alarmas exactas
   - conexión/desconexión de dispositivos
 - Al reevaluar nunca se activa Bluetooth: si está apagado se aplica el modo configurado para “sin dispositivos conectados”.
 - Un cambio del filtro de interrupción se usa para detectar cambios externos; no reaplica el modo inmediatamente salvo la excepción por forzado de la dirección contraria.
 - La reevaluación se ejecuta siempre en segundo plano.
-- La reactivación al cambiar de usuario solo se ejecuta si «Detección activa» está encendida; el servicio en primer plano depende únicamente de esa opción.
+- El servicio en primer plano depende únicamente de «Detección activa».
 - La detección activa requiere el permiso de Bluetooth; sin él el servicio no se inicia y el receiver no procesa eventos Bluetooth.
 - La automatización requiere el permiso de Bluetooth y el acceso a No molestar; sin ellos no se aplica el modo, aunque el valor guardado se conserve. Los controles se muestran deshabilitados.
 
@@ -264,7 +263,7 @@ No se declaran permisos de red, cuentas, superposición, almacenamiento ni publi
 Bottom navigation con dos destinos:
 
 - **Eventos:** historial agrupado, filtros y borrado.
-- **Ajustes:** estado y control de Bluetooth, permisos, notificaciones, automatización (incluida la reactivación al cambiar de usuario), retención del historial, segundo plano y apariencia.
+- **Ajustes:** estado y control de Bluetooth, permisos, notificaciones, automatización, retención del historial, segundo plano y apariencia.
 
 La app abre en **Ajustes**. La card de estado de Bluetooth solo se muestra cuando el permiso de Bluetooth está concedido.
 

@@ -84,7 +84,6 @@ Configuración:
 - modo cuando no hay dispositivos conectados;
 - forzar el modo al conectar dispositivos y al no haber dispositivos conectados, cada dirección por separado (su efecto depende de la versión de Android; ver las reglas);
 - restaurar el volumen multimedia tras el cambio;
-- reactivación al cambiar de usuario, que requiere «Detección activa».
 
 Modos:
 
@@ -104,7 +103,7 @@ Reglas comunes:
 - al activar o desactivar un forzado se reevalúa la automatización y, si el modo queda bloqueado, se conserva la notificación anterior;
 - si el cambio queda bloqueado, la notificación de automatización lo explica, con el nombre del dispositivo cuando el evento lo permite, y se registra un evento de fallo salvo que el mismo fallo sea consecutivo;
 - los bloqueos por permisos también registran un evento de fallo;
-- se reevalúa en arranque (con 15 segundos de retraso), actualización de la app, cambio de usuario, alarmas de inicio y fin del horario, cambios de hora o zona horaria, concesión del permiso de alarmas exactas y eventos de conexión/desconexión; abrir la app no reevalúa la automatización, solo sincroniza el servicio en segundo plano;
+- se reevalúa en arranque (con 15 segundos de retraso), actualización de la app, alarmas de inicio y fin del horario, cambios de hora o zona horaria, concesión del permiso de alarmas exactas y eventos de conexión/desconexión; abrir la app no reevalúa la automatización, solo sincroniza el servicio en segundo plano;
 - al reevaluar se descartan los dispositivos que figuraban como conectados y el sistema ya no reconoce;
 - al reevaluar nunca se activa Bluetooth: si está apagado se aplica el modo configurado para “sin dispositivos conectados”;
 - requiere el permiso de Bluetooth y el acceso a No molestar: si falta alguno, la automatización no se aplica, los controles aparecen deshabilitados y se conservan los valores guardados;
@@ -133,7 +132,7 @@ Android 15 o superior (reglas propias de No molestar):
 - si la regla está desactivada en el sistema, se registra el fallo y se ofrece abrir sus ajustes;
 - el forzado significa «reactivar si lo desactivo»: solo se ofrece para un modo que restrinja el sonido y se ignora para el modo normal, conservando su valor;
 - sin forzado, si el usuario apaga la regla se respeta hasta que cambie el modo deseado o se reinicie el dispositivo; entretanto, una reevaluación puede indicar que el modo no se ha aplicado;
-- una conexión o desconexión Bluetooth real vuelve a seleccionar el modo y aplica la regla aunque quedara una señal obsoleta de desactivación manual; el cambio de usuario detectado por el servicio y «Reevaluar» tienen el mismo efecto;
+- una conexión o desconexión Bluetooth real vuelve a seleccionar el modo y aplica la regla aunque quedara una señal obsoleta de desactivación manual; «Reevaluar» tiene el mismo efecto;
 - con forzado, la reactivación es inmediata si al apagarla queda activo el modo configurado del otro lado (por ejemplo, Normal); en otro caso, ocurre en la siguiente reevaluación;
 - al desactivar la automatización o quedarse sin dispositivos configurados, la app retira su regla;
 - si la opción está activa, el volumen multimedia se restaura justo después de cambiar la regla.
@@ -141,22 +140,13 @@ Android 15 o superior (reglas propias de No molestar):
 ## 6. Servicio de segundo plano
 
 - Se inicia cuando «Detección activa» está encendida y el permiso de Bluetooth está concedido.
-- Se detiene al desactivarla o al retirar el permiso de Bluetooth, aunque «Reaplicar al cambiar de usuario» siga marcado.
+- Se detiene al desactivarla o al retirar el permiso de Bluetooth.
 - Muestra una notificación persistente mientras está en ejecución.
 - La notificación indica si la automatización está todo el día, dentro del horario o fuera del horario.
-- Detecta Bluetooth, cambios de filtro de interrupción, cambios de usuario y apagado del dispositivo.
+- Detecta Bluetooth, cambios de filtro de interrupción y apagado del dispositivo.
 - Si el servicio está en ejecución, evita que el receptor del manifiesto procese los mismos eventos.
 
-## 7. Reactivación al cambiar de usuario
-
-- Se configura en Automatización → Acciones y solo está disponible con la automatización activa y «Detección activa» encendida; no activa la detección por sí sola.
-- Si se desactiva «Detección activa», la opción queda marcada pero deshabilitada, el servicio se detiene y la reactivación no se ejecuta hasta volver a activar la detección.
-- Al volver el usuario, se intenta aplicar la automatización.
-- Se intenta activar Bluetooth cuando el sistema lo permite.
-- Si la activación silenciosa no es posible, se muestra una notificación con acción para activarlo.
-- No requiere permiso de superposición.
-
-## 8. Ajustes
+## 7. Ajustes
 
 - estado y control de Bluetooth (visible solo con el permiso concedido);
 - permisos de Bluetooth, notificaciones, acceso a No molestar, alarmas exactas y optimización de batería;
@@ -168,7 +158,7 @@ Android 15 o superior (reglas propias de No molestar):
 - en Acerca de: enlace al repositorio de GitHub y acceso a la información de la app;
 - versión de la app.
 
-## 9. Copia de seguridad y restauración
+## 8. Copia de seguridad y restauración
 
 - El menú de tres puntos de Ajustes permite **Copiar datos** y **Restaurar datos** mediante el selector de documentos del sistema, sin permisos de almacenamiento.
 - La copia se guarda en un JSON legible con versión de formato (3), versión de la app, fecha, eventos y ajustes. La restauración acepta las versiones 1, 2 y 3.
@@ -180,7 +170,7 @@ Android 15 o superior (reglas propias de No molestar):
 - Si se restauran ajustes, se sincroniza el servicio en segundo plano y se reevalúa la automatización.
 - Después de restaurar ajustes se recrea la Activity y se reconstruye la UI de Compose para aplicar el tema y el resto de estado visual desde cero.
 
-## 10. Selección de dispositivos
+## 9. Selección de dispositivos
 
 - lista dispositivos emparejados, conectados y con nombre guardado;
 - los dispositivos seleccionados se muestran aunque ya no estén emparejados ni conectados, usando la dirección MAC como nombre de reserva;
@@ -189,7 +179,7 @@ Android 15 o superior (reglas propias de No molestar):
 - selección múltiple;
 - guardado automático para la automatización al salir con la flecha de la barra superior o con el gesto/botón atrás; si la selección aún no se ha cargado, se sale sin guardar, y refrescar la lista conserva los cambios pendientes.
 
-## 11. Tema y accesibilidad
+## 10. Tema y accesibilidad
 
 - Material 3.
 - Tema claro, oscuro y automático.
@@ -200,7 +190,7 @@ Android 15 o superior (reglas propias de No molestar):
 - Soporte de fuente dinámica y RTL.
 - Navegación inferior en móvil con dos destinos (Eventos y Ajustes) y contenido adaptado a pantallas grandes.
 
-## 12. Privacidad
+## 11. Privacidad
 
 - La app no declara el permiso `INTERNET`.
 - No realiza peticiones de red.

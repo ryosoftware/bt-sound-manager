@@ -28,7 +28,6 @@ class SettingsMappingTest {
         assertFalse(settings.automation.forceModeOnDevicesDisconnected)
         assertFalse(settings.automation.restoreMediaVolume)
         assertFalse(settings.background.detectBluetoothEvents)
-        assertFalse(settings.background.reactivateOnUserChange)
         assertEquals(ThemeMode.SYSTEM, settings.appearance.themeMode)
         assertTrue(settings.appearance.dynamicColor)
         assertEquals(EventsSettings.DEFAULT_RETENTION_DAYS, settings.events.retentionDays)
@@ -48,7 +47,6 @@ class SettingsMappingTest {
             booleanPreferencesKey("automation.force_mode_on_devices_disconnected") to false,
             booleanPreferencesKey("automation.restore_media_volume") to true,
             booleanPreferencesKey("background.detect_bluetooth") to true,
-            booleanPreferencesKey("background.reactivate_on_user_change") to true,
             stringPreferencesKey("appearance.theme_mode") to "dark",
             booleanPreferencesKey("appearance.dynamic_color") to false,
             intPreferencesKey("events.retention_days") to 30,
@@ -64,7 +62,6 @@ class SettingsMappingTest {
         assertTrue(settings.automation.forceModeOnDevicesConnected)
         assertFalse(settings.automation.forceModeOnDevicesDisconnected)
         assertTrue(settings.background.detectBluetoothEvents)
-        assertTrue(settings.background.reactivateOnUserChange)
         assertEquals(ThemeMode.DARK, settings.appearance.themeMode)
         assertFalse(settings.appearance.dynamicColor)
         assertEquals(30, settings.events.retentionDays)

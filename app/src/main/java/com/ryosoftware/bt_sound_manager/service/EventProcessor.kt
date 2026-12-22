@@ -125,27 +125,6 @@ class EventProcessor @Inject constructor(
         }
     }
 
-    suspend fun onUserForeground(dispatch: AutomationDispatch = AutomationDispatch.DIRECT) {
-        if (dispatch == AutomationDispatch.DEFERRED) {
-            automationApplyScheduler.scheduleUserForeground()
-        } else {
-            automationCoordinator.onUserForeground()
-        }
-    }
-
-    /** Returning to the user selects the mode again, like a device state change. */
-    suspend fun onUserSwitch(dispatch: AutomationDispatch = AutomationDispatch.DIRECT) {
-        if (dispatch == AutomationDispatch.DEFERRED) {
-            automationApplyScheduler.scheduleUserForeground(ignoreManualSuppression = true)
-        } else {
-            automationCoordinator.onUserForeground(ignoreManualSuppression = true)
-        }
-    }
-
-    suspend fun onUserBackground() {
-        // Nothing to do until the user comes back to the foreground.
-    }
-
     suspend fun onBoot() {
         MonitorServiceState.setShutdownDetected(false)
         automationCoordinator.onBoot()

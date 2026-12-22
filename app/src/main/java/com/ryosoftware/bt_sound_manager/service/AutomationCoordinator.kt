@@ -561,17 +561,6 @@ class AutomationCoordinator @Inject constructor(
         applyInternal(doNotDisplayOutsideSchedule = true)
     }
 
-    suspend fun onUserForeground(ignoreManualSuppression: Boolean = false) {
-        apply(
-            doNotCheckEnabled = false,
-            doNotDisplayOutsideSchedule = true,
-            ignoreManualSuppression = ignoreManualSuppression,
-        )
-        if (!bluetoothRepository.isEnabled() && !bluetoothRepository.tryEnableBluetooth()) {
-            notificationRepository.showBluetoothDisabled()
-        }
-    }
-
     private suspend fun settlePending(currentMode: InterruptMode?) {
         pendingAutomationEvents.takeExpired()?.let { confirmed ->
             if (currentMode == confirmed.desiredMode) {

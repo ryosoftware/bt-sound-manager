@@ -92,8 +92,6 @@
     <string name="background_optional_summary">Opcional, sólo se recomienda si la app no está funcionando correctamente o si se activa la automatización, cambia de usuario, y desea que se evalúe el modo de audio que corresponda al volver a este usuario.</string>
     <string name="detect_bluetooth_events">Detección activa</string>
     <string name="detect_bluetooth_events_summary">Ejecuta un servicio en segundo plano para detectar cambios con fiabilidad.</string>
-    <string name="reactivate_on_user_change">Reaplicar al cambiar de usuario</string>
-    <string name="reactivate_on_user_change_summary">Intentar aplicar la automatización y activar Bluetooth al volver el usuario.</string>
     <string name="appearance_section">Apariencia</string>
     <string name="theme_mode">Tema</string>
     <string name="theme_system">Sistema</string>

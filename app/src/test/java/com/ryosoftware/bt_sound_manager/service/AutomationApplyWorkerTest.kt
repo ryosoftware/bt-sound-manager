@@ -66,32 +66,7 @@ class AutomationApplyWorkerTest {
         coVerify(exactly = 1) { coordinator.onInterruptModeChanged() }
     }
 
-    @Test
-    fun userForegroundTriggersUserForeground() = runBlocking {
-        val result = buildWorker(
-            workDataOf(
-                AutomationApplyWorker.KEY_TRIGGER to
-                    AutomationApplyWorker.TRIGGER_USER_FOREGROUND,
-            ),
-        ).doWork()
 
-        assertTrue(result is ListenableWorker.Result.Success)
-        coVerify(exactly = 1) { coordinator.onUserForeground(ignoreManualSuppression = false) }
-    }
-
-    @Test
-    fun userSwitchTriggersUserForegroundIgnoringManualSuppression() = runBlocking {
-        val result = buildWorker(
-            workDataOf(
-                AutomationApplyWorker.KEY_TRIGGER to
-                    AutomationApplyWorker.TRIGGER_USER_FOREGROUND,
-                AutomationApplyWorker.KEY_IGNORE_MANUAL_SUPPRESSION to true,
-            ),
-        ).doWork()
-
-        assertTrue(result is ListenableWorker.Result.Success)
-        coVerify(exactly = 1) { coordinator.onUserForeground(ignoreManualSuppression = true) }
-    }
 
     @Test
     fun attemptTimeoutTriggersAttemptTimeout() = runBlocking {

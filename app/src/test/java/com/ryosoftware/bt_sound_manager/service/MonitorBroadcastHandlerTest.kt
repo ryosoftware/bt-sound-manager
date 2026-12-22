@@ -117,21 +117,6 @@ class MonitorBroadcastHandlerTest {
     }
 
     @Test
-    fun receiverSkipsUserForegroundWhenPermissionsAreMissing() = runBlocking {
-        every { bluetoothRepository.hasPermissions() } returns false
-        mockSettings(detectBluetoothEvents = true, reactivateOnUserChange = true)
-
-        handler.handle(
-            Intent(Intent.ACTION_USER_FOREGROUND),
-            MonitorBroadcastSource.RECEIVER,
-        )
-
-        coVerify(exactly = 0) {
-            eventProcessor.onUserSwitch(any())
-        }
-    }
-
-    @Test
     fun serviceSkipsBluetoothStateWhenDetectionDisabled() = runBlocking {
         MonitorServiceState.setRunning(true)
         mockSettings(detectBluetoothEvents = false)
@@ -144,85 +129,22 @@ class MonitorBroadcastHandlerTest {
     }
 
     @Test
-    fun receiverProcessesUserForegroundWhenReactivateIsDisabled() = runBlocking {
-        MonitorServiceState.setRunning(true)
-        mockSettings(detectBluetoothEvents = true, reactivateOnUserChange = false)
+    fun ignoresUserEvents() = runBlocking {
+        mockSettings(detectBluetoothEvents = true)
 
-        handler.handle(
-            Intent(Intent.ACTION_USER_FOREGROUND),
-            MonitorBroadcastSource.RECEIVER,
-        )
+        handler.handle(Intent(Intent.ACTION_USER_FOREGROUND), MonitorBroadcastSource.SERVICE)
+        handler.handle(Intent(Intent.ACTION_USER_PRESENT), MonitorBroadcastSource.RECEIVER)
+        handler.handle(Intent(Intent.ACTION_USER_BACKGROUND), MonitorBroadcastSource.SERVICE)
 
-        coVerify(exactly = 1) {
-            eventProcessor.onUserSwitch(dispatch = AutomationDispatch.DEFERRED)
-        }
+        coVerify(exactly = 0) { eventProcessor.onInterruptionFilterChanged(any()) }
+        coVerify(exactly = 0) { eventProcessor.onBluetoothStateChanged(any(), any(), any()) }
+        coVerify(exactly = 0) { eventProcessor.onDeviceStateChanged(any(), any(), any(), any(), any()) }
     }
 
-    @Test
-    fun receiverSkipsUserForegroundWhenServiceHandlesReactivate() = runBlocking {
-        MonitorServiceState.setRunning(true)
-        mockSettings(detectBluetoothEvents = true, reactivateOnUserChange = true)
-
-        handler.handle(
-            Intent(Intent.ACTION_USER_FOREGROUND),
-            MonitorBroadcastSource.RECEIVER,
-        )
-
-        coVerify(exactly = 0) {
-            eventProcessor.onUserSwitch(any())
-        }
-    }
-
-    @Test
-    fun receiverSkipsUserForegroundWhenDetectionIsDisabled() = runBlocking {
-        mockSettings(detectBluetoothEvents = false, reactivateOnUserChange = true)
-
-        handler.handle(
-            Intent(Intent.ACTION_USER_FOREGROUND),
-            MonitorBroadcastSource.RECEIVER,
-        )
-
-        coVerify(exactly = 0) {
-            eventProcessor.onUserSwitch(any())
-        }
-    }
-
-    @Test
-    fun serviceSkipsUserForegroundWhenDetectionIsDisabled() = runBlocking {
-        MonitorServiceState.setRunning(true)
-        mockSettings(detectBluetoothEvents = false, reactivateOnUserChange = true)
-
-        handler.handle(
-            Intent(Intent.ACTION_USER_FOREGROUND),
-            MonitorBroadcastSource.SERVICE,
-        )
-
-        coVerify(exactly = 0) {
-            eventProcessor.onUserSwitch(any())
-        }
-    }
-
-    @Test
-    fun serviceTreatsUserPresentAsUnlockInsteadOfUserSwitch() = runBlocking {
-        MonitorServiceState.setRunning(true)
-        mockSettings(detectBluetoothEvents = true, reactivateOnUserChange = true)
-
-        handler.handle(Intent(Intent.ACTION_USER_PRESENT), MonitorBroadcastSource.SERVICE)
-
-        coVerify(exactly = 1) {
-            eventProcessor.onUserForeground(dispatch = AutomationDispatch.DIRECT)
-        }
-        coVerify(exactly = 0) { eventProcessor.onUserSwitch(any()) }
-    }
-
-    private fun mockSettings(
-        detectBluetoothEvents: Boolean = false,
-        reactivateOnUserChange: Boolean = false,
-    ) {
+    private fun mockSettings(detectBluetoothEvents: Boolean = false) {
         coEvery { settingsRepository.snapshot() } returns AppSettings(
             background = BackgroundSettings(
                 detectBluetoothEvents = detectBluetoothEvents,
-                reactivateOnUserChange = reactivateOnUserChange,
             ),
         )
     }

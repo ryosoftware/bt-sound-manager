@@ -95,9 +95,6 @@
                 <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
                 <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
                 <action android:name="android.app.action.INTERRUPTION_FILTER_CHANGED" />
-                <action android:name="android.intent.action.USER_FOREGROUND" />
-                <action android:name="android.intent.action.USER_BACKGROUND" />
-                <action android:name="android.intent.action.USER_PRESENT" />
                 <action android:name="android.intent.action.SHUTDOWN" />
             </intent-filter>
 

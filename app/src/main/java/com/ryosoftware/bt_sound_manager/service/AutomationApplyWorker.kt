@@ -24,12 +24,6 @@ class AutomationApplyWorker @AssistedInject constructor(
             )
 
             TRIGGER_INTERRUPTION -> coordinator.onInterruptModeChanged()
-            TRIGGER_USER_FOREGROUND -> coordinator.onUserForeground(
-                ignoreManualSuppression = inputData.getBoolean(
-                    KEY_IGNORE_MANUAL_SUPPRESSION,
-                    false,
-                ),
-            )
 
             TRIGGER_ATTEMPT_TIMEOUT -> coordinator.onAttemptTimeout()
         }
@@ -44,11 +38,9 @@ class AutomationApplyWorker @AssistedInject constructor(
         const val KEY_TRIGGER = "trigger"
         const val TRIGGER_DEVICE_EVENT = "device_event"
         const val TRIGGER_INTERRUPTION = "interruption_filter"
-        const val TRIGGER_USER_FOREGROUND = "user_foreground"
         const val TRIGGER_ATTEMPT_TIMEOUT = "attempt_timeout"
         const val KEY_EVENT_TIME = "event_time"
         const val KEY_DEVICE_ADDRESS = "device_address"
         const val KEY_CONNECTED = "connected"
-        const val KEY_IGNORE_MANUAL_SUPPRESSION = "ignore_manual_suppression"
     }
 }

@@ -8,49 +8,16 @@ import org.junit.Test
 class BackgroundSettingsTest {
 
     @Test
-    fun anyEnabledIsFalseWhenOnlyReactivateIsEnabled() {
-        val settings = BackgroundSettings(
-            detectBluetoothEvents = false,
-            reactivateOnUserChange = true,
-        )
+    fun anyEnabledIsFalseByDefault() {
+        val settings = BackgroundSettings()
 
         assertFalse(settings.anyEnabled)
     }
 
     @Test
     fun anyEnabledIsTrueWhenDetectionIsEnabled() {
-        val settings = BackgroundSettings(
-            detectBluetoothEvents = true,
-            reactivateOnUserChange = false,
-        )
+        val settings = BackgroundSettings(detectBluetoothEvents = true)
 
         assertTrue(settings.anyEnabled)
-    }
-
-    @Test
-    fun changingReactivateDoesNotAffectDetection() {
-        val settings = BackgroundSettings(
-            detectBluetoothEvents = false,
-            reactivateOnUserChange = false,
-        )
-
-        val updated = settings.copy(reactivateOnUserChange = true)
-
-        assertTrue(updated.reactivateOnUserChange)
-        assertFalse(updated.detectBluetoothEvents)
-        assertFalse(updated.anyEnabled)
-    }
-
-    @Test
-    fun disablingDetectionStopsEnablingTheServiceEvenWithReactivateEnabled() {
-        val settings = BackgroundSettings(
-            detectBluetoothEvents = true,
-            reactivateOnUserChange = true,
-        )
-
-        val updated = settings.copy(detectBluetoothEvents = false)
-
-        assertTrue(updated.reactivateOnUserChange)
-        assertFalse(updated.anyEnabled)
     }
 }

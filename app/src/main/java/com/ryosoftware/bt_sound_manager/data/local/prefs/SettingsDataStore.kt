@@ -65,7 +65,6 @@ class SettingsDataStore @Inject constructor(
         dataStore.edit { preferences ->
             val updated = transform(preferences.toAppSettings().background)
             preferences[Keys.BACKGROUND_DETECT_BLUETOOTH] = updated.detectBluetoothEvents
-            preferences[Keys.BACKGROUND_USER_CHANGE] = updated.reactivateOnUserChange
         }
     }
 
@@ -116,7 +115,6 @@ class SettingsDataStore @Inject constructor(
             preferences.remove(Keys.LEGACY_AUTOMATION_FORCE_MODE)
             preferences[Keys.AUTOMATION_RESTORE_VOLUME] = automation.restoreMediaVolume
             preferences[Keys.BACKGROUND_DETECT_BLUETOOTH] = background.detectBluetoothEvents
-            preferences[Keys.BACKGROUND_USER_CHANGE] = background.reactivateOnUserChange
             preferences[Keys.THEME_MODE] = appearance.themeMode.storageValue
             preferences[Keys.DYNAMIC_COLOR] = appearance.dynamicColor
             preferences[Keys.EVENTS_RETENTION_DAYS] = events.retentionDays.coerceIn(
@@ -143,7 +141,6 @@ class SettingsDataStore @Inject constructor(
         val AUTOMATION_RESTORE_VOLUME = booleanPreferencesKey("automation.restore_media_volume")
 
         val BACKGROUND_DETECT_BLUETOOTH = booleanPreferencesKey("background.detect_bluetooth")
-        val BACKGROUND_USER_CHANGE = booleanPreferencesKey("background.reactivate_on_user_change")
 
         val THEME_MODE = stringPreferencesKey("appearance.theme_mode")
         val DYNAMIC_COLOR = booleanPreferencesKey("appearance.dynamic_color")
@@ -189,8 +186,6 @@ internal fun Preferences.toAppSettings(): AppSettings {
     val background = BackgroundSettings(
         detectBluetoothEvents = this[booleanPreferencesKey("background.detect_bluetooth")]
             ?: backgroundDefaults.detectBluetoothEvents,
-        reactivateOnUserChange = this[booleanPreferencesKey("background.reactivate_on_user_change")]
-            ?: backgroundDefaults.reactivateOnUserChange,
     )
     val appearance = AppearanceSettings(
         themeMode = ThemeMode.fromStorage(this[stringPreferencesKey("appearance.theme_mode")]),

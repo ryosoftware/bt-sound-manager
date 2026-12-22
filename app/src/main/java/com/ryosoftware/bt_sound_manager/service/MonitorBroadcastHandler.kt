@@ -32,15 +32,6 @@ class MonitorBroadcastHandler @Inject constructor(
             MonitorBroadcastSource.RECEIVER ->
                 !(serviceRunning && settings.background.detectBluetoothEvents)
         }
-        val handleUser = canAccessBluetooth && when (source) {
-            MonitorBroadcastSource.SERVICE ->
-                settings.background.detectBluetoothEvents &&
-                    settings.background.reactivateOnUserChange
-
-            MonitorBroadcastSource.RECEIVER ->
-                settings.background.detectBluetoothEvents &&
-                    !(serviceRunning && settings.background.reactivateOnUserChange)
-        }
 
         return when (action) {
             BluetoothAdapter.ACTION_STATE_CHANGED -> {
@@ -101,27 +92,6 @@ class MonitorBroadcastHandler @Inject constructor(
                 false
             }
 
-            Intent.ACTION_USER_FOREGROUND -> {
-                if (handleUser) {
-                    eventProcessor.onUserSwitch(dispatch = dispatch)
-                }
-                false
-            }
-
-            Intent.ACTION_USER_PRESENT -> {
-                if (handleUser) {
-                    eventProcessor.onUserForeground(dispatch = dispatch)
-                }
-                false
-            }
-
-            Intent.ACTION_USER_BACKGROUND -> {
-                if (handleUser) {
-                    eventProcessor.onUserBackground()
-                }
-                false
-            }
-
             Intent.ACTION_SHUTDOWN -> {
                 eventProcessor.onShutdown()
                 true
@@ -136,9 +106,6 @@ class MonitorBroadcastHandler @Inject constructor(
         addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
         addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
         addAction(NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED)
-        addAction(Intent.ACTION_USER_FOREGROUND)
-        addAction(Intent.ACTION_USER_BACKGROUND)
-        addAction(Intent.ACTION_USER_PRESENT)
         addAction(Intent.ACTION_SHUTDOWN)
     }
 

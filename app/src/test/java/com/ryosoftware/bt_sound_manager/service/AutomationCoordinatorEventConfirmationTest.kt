@@ -737,10 +737,10 @@ class AutomationCoordinatorEventConfirmationTest {
     }
 
     @Test
-    fun userSwitchAppliesOwnRuleOverStaleManualSuppression() = runBlocking {
+    fun reevaluateAppliesOwnRuleOverStaleManualSuppression() = runBlocking {
         givenStaleOwnRuleSuppression()
 
-        coordinator.onUserForeground(ignoreManualSuppression = true)
+        coordinator.reevaluate()
 
         verify(exactly = 1) { interruptModeRepository.applyOwnRule(InterruptMode.DO_NOT_DISTURB) }
         coVerify(exactly = 0) {

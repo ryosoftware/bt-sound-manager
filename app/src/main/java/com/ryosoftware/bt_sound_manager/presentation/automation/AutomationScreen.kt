@@ -252,15 +252,6 @@ fun AutomationScreen(
                         onCheckedChange = viewModel::setRestoreMediaVolume,
                         enabled = state.automation.enabled && permissionsReady,
                     )
-                    SettingSwitchRow(
-                        title = stringResource(R.string.reactivate_on_user_change),
-                        summary = stringResource(R.string.reactivate_on_user_change_summary),
-                        checked = state.background.reactivateOnUserChange,
-                        onCheckedChange = viewModel::setReactivateOnUserChange,
-                        enabled = state.automation.enabled &&
-                            permissionsReady &&
-                            state.background.detectBluetoothEvents,
-                    )
                 }
             }
         }

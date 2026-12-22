@@ -73,21 +73,6 @@ class AutomationViewModelTest {
     }
 
     @Test
-    fun reactivateUpdatesBackgroundAndSyncsService() = runTest {
-        val viewModel = viewModel()
-
-        viewModel.setReactivateOnUserChange(true)
-        advanceUntilIdle()
-
-        coVerify(exactly = 1) {
-            settingsRepository.updateBackground(any())
-        }
-        verify(exactly = 1) {
-            serviceController.sync(any())
-        }
-    }
-
-    @Test
     fun enablingAutomationWithoutBluetoothPermissionIsIgnored() = runTest {
         every { bluetoothRepository.hasPermissions() } returns false
         val viewModel = viewModel()

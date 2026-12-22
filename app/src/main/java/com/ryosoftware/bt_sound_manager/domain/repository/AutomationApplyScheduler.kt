@@ -5,8 +5,6 @@ interface AutomationApplyScheduler {
 
     fun scheduleInterruptionFilterChanged()
 
-    fun scheduleUserForeground(ignoreManualSuppression: Boolean = false)
-
     fun scheduleAttemptTimeout()
 
     fun cancelAttemptTimeout()

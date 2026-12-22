@@ -89,7 +89,7 @@ EventProcessor
 ### Automatización
 
 ```text
-Evento / alarma / arranque / cambio de usuario
+Evento / alarma / arranque
         ↓
 AutomationCoordinator.apply()
         ├── SettingsRepository.snapshot()
@@ -112,7 +112,7 @@ Al confirmar, `AutomationCoordinator` sustituye el evento de intento por el apli
 
 Al intentar un cambio, el coordinador inserta un evento de intento (`AUTOMATION_ATTEMPTING_*`) y muestra la notificación de intento. `PendingAutomationEventHolder` guarda el evento confirmado pendiente, el modo deseado, el id del intento y la carga de la notificación. Cuando `currentInterruptionFilter` coincide con el modo deseado, bien al recibir `ACTION_INTERRUPTION_FILTER_CHANGED` o al reconciliar en la siguiente evaluación, el intento se sustituye de forma atómica por el evento aplicado (`replaceEvent`), se guarda el modo aplicado en el estado interno y se actualiza la notificación. Si el intento no se confirma, una comprobación programada con WorkManager comprueba el modo actual: si ya coincide se confirma; si no, el intento se sustituye por un evento de fallo y se muestra la notificación de fallo. Los intentos sustituidos por otro intento permanecen en el historial. Los cambios externos se registran directamente desde el broadcast, cuando ya se ha leído el modo nuevo.
 
-En Android 15 o superior (`InterruptModeRepository.usesOwnRule`) el coordinador usa `applyOwnRule()`, basado en `AutomaticZenRule`, y conoce el resultado de inmediato, sin intento pendiente. En ese caso `withoutForcedNormalMode()` descarta el forzado del modo normal y la interfaz oculta su interruptor. Los eventos ACL y el cambio de usuario detectado por el servicio pasan `ignoreManualSuppression`: al cambiar la situación se aplica el modo configurado aunque `lastAppliedMode` sugiera una desactivación manual anterior; una evaluación sin ese cambio sigue respetándola.
+En Android 15 o superior (`InterruptModeRepository.usesOwnRule`) el coordinador usa `applyOwnRule()`, basado en `AutomaticZenRule`, y conoce el resultado de inmediato, sin intento pendiente. En ese caso `withoutForcedNormalMode()` descarta el forzado del modo normal y la interfaz oculta su interruptor. Los eventos ACL y la reevaluación a petición pasan `ignoreManualSuppression`: al cambiar la situación se aplica el modo configurado aunque `lastAppliedMode` sugiera una desactivación manual anterior; una evaluación sin ese cambio sigue respetándola.
 
 Las operaciones públicas del coordinador se serializan con un `Mutex`, porque los eventos llegan a la vez desde el servicio, los receivers, los workers y la interfaz. El `Mutex` no es reentrante: dentro del bloqueo se llama a las funciones privadas.
 
@@ -131,7 +131,7 @@ SystemEventReceiver → MonitorBroadcastHandler (DEFERRED)
 
 Así el receiver termina en pocos cientos de milisegundos y el sistema puede ejecutar el cambio algo después de los 3 segundos.
 
-La reevaluación se dispara en arranque, actualización de la app, cambio de usuario, alarmas de inicio y fin de horario, conexión/desconexión y a petición (notificación o Ajustes). Abrir la app no reevalúa la automatización; solo sincroniza el servicio en segundo plano. `AutomationCoordinator.apply()` se ejecuta en `Dispatchers.Default`, por lo que nunca bloquea el hilo principal. Nunca activa Bluetooth: si está apagado se evalúa como si no hubiera dispositivos conectados.
+La reevaluación se dispara en arranque, actualización de la app, alarmas de inicio y fin de horario, conexión/desconexión y a petición (notificación o Ajustes). Abrir la app no reevalúa la automatización; solo sincroniza el servicio en segundo plano. `AutomationCoordinator.apply()` se ejecuta en `Dispatchers.Default`, por lo que nunca bloquea el hilo principal. Nunca activa Bluetooth: si está apagado se evalúa como si no hubiera dispositivos conectados.
 
 ### Copia de seguridad y restauración
 
@@ -257,7 +257,6 @@ Las notificaciones de dispositivo se emiten para cualquier dispositivo, sin filt
 
 ## 12. Límites conocidos
 
-- La reactivación automática de Bluetooth tras cambio de usuario depende de las restricciones de Android; en versiones modernas se ofrece una notificación accionable.
 - El servicio `specialUse` requiere justificación en Play Console.
 - Los permisos de alarmas exactas y de política de notificación dependen de la configuración del usuario.
 - Cuando el receiver delega en WorkManager, el cambio de modo puede ejecutarse algo después de los 3 segundos según las restricciones del sistema.
